@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>命理探秘 - 追溯天机之道</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style id="theme-styles"></style>
+  <style>
+    body {
+      font-family: 'Noto Serif SC', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+    
+    /* 主题样式 */
+    .theme-mystic { background: linear-gradient(180deg, #0a0a14 0%, #12121f 50%, #1a1a2e 100%); color: #e8d5b7; }
+    .theme-jade { background: linear-gradient(180deg, #0d1f0d 0%, #142814 50%, #1a3a1a 100%); color: #e8f5e9; }
+    .theme-sunset { background: linear-gradient(180deg, #1a0a0a 0%, #2d1810 50%, #3d2218 100%); color: #ffe4d4; }
+    .theme-moonlight { background: linear-gradient(180deg, #0a0f14 0%, #141e26 50%, #1a2830 100%); color: #e8eef2; }
+    .theme-royal { background: linear-gradient(180deg, #0f0a1a 0%, #1a0f2e 50%, #251440 100%); color: #f0e6ff; }
+    .theme-lotus { background: linear-gradient(180deg, #0a0f14 0%, #14141a 50%, #1a1a20 100%); color: #fdf2f8; }
+    
+    /* 主题变量 */
+    :root {
+      --primary-color: #d4af37;
+      --secondary-color: #7b68ee;
+      --glow-color: rgba(212,175,55,0.3);
+      --glow-soft: rgba(212,175,55,0.15);
+      --border-color: rgba(212,175,55,0.3);
+      --card-bg: rgba(26,26,46,0.9);
+      --hover-bg: rgba(212,175,55,0.1);
+    }
+    
+    /* 星空背景 */
+    .starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle var(--duration) ease-in-out infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: var(--min-opacity); transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
+    
+    /* 阴阳八卦 */
+    .yinyang { width: 200px; height: 200px; border-radius: 50%; position: relative; animation: rotate 20s linear infinite; }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    
+    /* 发光效果 */
+    .glow-primary { box-shadow: 0 0 20px var(--glow-color), 0 0 40px var(--glow-color); }
+    .text-glow { text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; }
+    
+    /* 神秘卡片 */
+    .mystic-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    .mystic-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--primary-color), transparent); }
+    
+    /* 工具卡片 */
+    .tool-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .tool-card:hover { transform: translateY(-8px) scale(1.02); border-color: var(--primary-color); box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px var(--glow-color); }
+    .tool-card.disabled:hover { transform: none; box-shadow: none; }
+    
+    /* 浮动动画 */
+    @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-15px) rotate(2deg); } }
+    @keyframes float-slow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    .float { animation: float 4s ease-in-out infinite; }
+    .float-slow { animation: float-slow 3s ease-in-out infinite; }
+    
+    /* 脉动光晕 */
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px var(--glow-color); } 50% { box-shadow: 0 0 30px var(--glow-color), 0 0 60px var(--glow-color); } }
+    .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    
+    /* 流光效果 */
+    .shimmer { background: linear-gradient(90deg, transparent, var(--glow-soft), transparent); background-size: 200% 100%; animation: shimmer 3s ease-in-out infinite; }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    
+    /* 流星效果 */
+    .shooting-star { position: absolute; width: 100px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.8), rgba(255,255,255,0)); animation: shoot 3s ease-in-out infinite; opacity: 0; }
+    @keyframes shoot { 0% { transform: translateX(0) translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateX(300px) translateY(300px); opacity: 0; } }
+    
+    /* 导航样式 */
+    .nav-link { position: relative; transition: all 0.3s ease; }
+    .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); transition: width 0.3s ease; }
+    .nav-link:hover::after { width: 100%; }
+    
+    /* 按钮样式 */
+    .btn-mystic {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark, #b8860b) 100%);
+      color: var(--btn-text, #0a0a14);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .btn-mystic::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s ease; }
+    .btn-mystic:hover::before { left: 100%; }
+    .btn-mystic:hover { transform: translateY(-2px); box-shadow: 0 10px 30px var(--glow-color); }
+    
+    /* 主题切换器 */
+    .theme-switcher { position: fixed; top: 20px; right: 20px; z-index: 100; }
+    .theme-btn { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--border-color); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .theme-btn:hover { transform: scale(1.1); border-color: var(--primary-color); }
+    .theme-dropdown { position: absolute; top: 50px; right: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px; display: none; backdrop-filter: blur(10px); min-width: 200px; }
+    .theme-dropdown.show { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .theme-option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; }
+    .theme-option:hover { background: var(--hover-bg); }
+    .theme-option.active { background: var(--primary-color); color: #fff; }
+    .theme-option-color { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); }
+    
+    /* 典籍可点击区域 */
+    .clickable-pillar { cursor: pointer; transition: all 0.3s ease; }
+    .clickable-pillar:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); border-color: var(--primary-color); }
+    
+    /* 四柱数据字典样式 */
+    .dict-section { margin-bottom: 20px; }
+    .dict-section:last-child { margin-bottom: 0; }
+    .dict-section-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+    .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+    .dict-item { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); transition: all 0.2s; }
+    .dict-item:hover { border-color: var(--primary-color); background: var(--glow-soft); }
+    .dict-item .key { font-size: 0.75rem; font-weight: 700; color: var(--primary-color); }
+    .dict-item .val { font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+    .dict-item.highlight { border-color: var(--primary-color); background: var(--glow-soft); box-shadow: 0 0 10px var(--glow-color); }
+    .dict-item.highlight .key { color: var(--secondary-color); }
+    .dict-item.highlight .val { color: var(--primary-color); }
+    
+    /* 四柱典籍卡 */
+    .pillar-card { transition: all 0.3s ease; cursor: pointer; }
+    .pillar-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); border-color: var(--primary-color); }
+    .pillar-card.active { border-color: var(--primary-color); box-shadow: 0 0 20px var(--glow-color); }
+    
+    /* 老人区权重值 */
+    .pillar-weight { font-size: 1.6rem; font-weight: 900; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 6px var(--glow-color)); }
+    .pillar-subweight { font-size: 0.75rem; opacity: 0.6; margin-top: 1px; }
+    
+    /* 四柱详情展开区域 */
+    .pillar-dict-expand {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      animation: slideDown 0.3s ease-out;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .dict-close-btn { transition: all 0.2s ease; }
+    .dict-close-btn:hover { border-color: var(--primary-color) !important; }
+    
+    /* 甲子与年份对照一体化表格 */
+    .jiazi-year-table { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 2px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .jiazi-year-table::-webkit-scrollbar { width: 6px; }
+    .jiazi-year-table::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+    .jiazi-year-table::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 3px; opacity: 0.5; }
+    
+    .jiazi-year-row { 
+      display: grid; 
+      grid-template-columns: 32px 56px 48px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      font-size: 0.8rem;
+    }
+    .jiazi-year-row:hover { background: var(--glow-soft); border-color: var(--border-color); }
+    .jiazi-year-row.highlight { 
+      background: var(--glow-soft); 
+      border-color: var(--primary-color);
+      box-shadow: 0 0 12px var(--glow-color);
+    }
+    .jiazi-year-row.first-in-group { border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 4px; }
+    .jiazi-year-row.first-in-group:first-child { border-top: none; margin-top: 0; }
+    
+    .jiazi-year-row .jiazi-index { 
+      font-size: 0.65rem; 
+      opacity: 0.4; 
+      text-align: center;
+    }
+    .jiazi-year-row .jiazi-name { 
+      font-weight: 700; 
+      color: var(--primary-color);
+      font-size: 0.9rem;
+    }
+    .jiazi-year-row.highlight .jiazi-name { color: var(--secondary-color); }
+    .jiazi-year-row .jiazi-weight { 
+      font-size: 0.75rem; 
+      opacity: 0.7;
+      text-align: center;
+    }
+    .jiazi-year-row .jiazi-years { 
+      font-size: 0.75rem; 
+      opacity: 0.8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .jiazi-year-row .jiazi-years span {
+      background: rgba(255,255,255,0.05);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 0.7rem;
+    }
+    .jiazi-year-row.highlight .jiazi-years span {
+      background: rgba(var(--primary-color-rgb, 212,175,55), 0.2);
+    }
+    
+    .dict-section-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+    
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-color), transparent); }
+    
+    @media (max-width: 768px) {
+      .theme-switcher { top: 10px; right: 10px; }
+      .theme-dropdown { right: -10px; min-width: 180px; }
+    }
+  </style>
+</head>
+<body class="theme-mystic relative">
+  <!-- 星空背景 -->
+  <div class="starfield" id="starfield"></div>
+  
+  <!-- 流星效果 -->
+  <div class="shooting-star" style="top: 10%; left: 20%; animation-delay: 0s;"></div>
+  <div class="shooting-star" style="top: 30%; left: 60%; animation-delay: 2s;"></div>
+  <div class="shooting-star" style="top: 50%; left: 80%; animation-delay: 4s;"></div>
+  
+  <!-- 主题切换器 -->
+  <div class="theme-switcher">
+    <button class="theme-btn" id="themeToggle" style="background: var(--card-bg);">
+      <span id="currentThemeIcon">☯</span>
+    </button>
+    <div class="theme-dropdown" id="themeDropdown"></div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header class="relative z-10 sticky top-0">
+    <div class="mystic-card">
+      <div class="max-w-6xl mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center float-slow glow-primary" style="background: var(--glow-soft);">
+              <span class="text-2xl" id="headerIcon">☯</span>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold" id="headerTitle">命理探秘</h1>
+              <p class="text-xs opacity-60">追溯天机之道</p>
+            </div>
+          </div>
+          <nav class="flex items-center gap-6">
+            <a href="#about" class="nav-link opacity-80 hover:opacity-100">典籍</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 英雄区域 -->
+  <section class="relative z-10 py-20 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="yinyang mx-auto mb-8 opacity-30" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+        <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:100px;color:#12121f;">☯</span>
+      </div>
+      
+      <div class="float-slow">
+        <span class="inline-block px-5 py-2 rounded-full text-sm mb-6" style="background: var(--glow-soft); border: 1px solid var(--border-color); color: var(--primary-color);">
+          ✦ 千年命理智慧 ✦
+        </span>
+      </div>
+      
+      <h2 class="text-4xl md:text-6xl font-bold mb-8 leading-tight">
+        探索命运的<span class="text-glow" style="color: var(--primary-color);">玄机</span>
+        <br>
+        <span class="text-2xl md:text-3xl opacity-80">称骨之术 · 窥探天机</span>
+      </h2>
+      
+      <p class="text-lg opacity-70 mb-10 max-w-2xl mx-auto leading-relaxed">
+        据唐代袁天罡所创称骨之法，以年、月、日、时四柱定命。<br class="hidden md:block">
+        骨重既出，歌诀自显，命运吉凶，了然于胸。
+      </p>
+      
+      <a href="bone-weight.html" class="btn-mystic inline-flex items-center gap-3 px-10 py-4 rounded-full font-bold text-lg shadow-xl">
+        <span>踏入命途</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <div class="divider max-w-4xl mx-auto my-8"></div>
+
+  <!-- 关于/典籍部分 -->
+  <section id="about" class="relative z-10 py-12 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="mystic-card rounded-2xl p-8 md:p-12">
+        <div class="text-center mb-8">
+          <span class="inline-block text-sm mb-4 opacity-50">✦ 典籍渊源 ✦</span>
+          <h3 class="text-2xl font-bold mb-4">称骨算命之源</h3>
+        </div>
+        
+        <div class="leading-relaxed space-y-6 mb-10">
+          <p class="relative pl-6 border-l-2 opacity-70" style="border-color: var(--primary-color);">
+            <span class="absolute left-0 -ml-1" style="color: var(--primary-color);">◆</span>
+            <strong style="color: var(--primary-color);">称骨算命</strong>，乃唐代著名命理学家袁天罡所创。相传袁天罡精通风水术数，能以人之出生时辰推算一生富贵贫贱。
+          </p>
+          <p class="relative pl-6 border-l-2 opacity-70" style="border-color: var(--primary-color);">
+            <span class="absolute left-0 -ml-1" style="color: var(--primary-color);">◆</span>
+            其理论核心在于：将人出生的<strong style="color: var(--primary-color);">年、月、日、时</strong>各配以一定重量，合计得出总骨重，再依此重量查对歌诀，便可知命运走向。
+          </p>
+          <p class="relative pl-6 border-l-2 opacity-70" style="border-color: var(--primary-color);">
+            <span class="absolute left-0 -ml-1" style="color: var(--primary-color);">◆</span>
+            轻重之间，暗藏玄机。<strong style="color: var(--primary-color);">骨重者，禀天地之气，受命于天</strong>。此法虽简，却涵盖命理之精华。
+          </p>
+        </div>
+        
+        <!-- 四柱典籍卡片 -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="pillarCards">
+          <!-- 年柱 -->
+          <div class="pillar-card text-center p-4 rounded-xl mystic-card" style="border: 1px solid var(--border-color);" onclick="togglePillarDict('year')">
+            <div class="text-2xl mb-1">🌄</div>
+            <div class="text-base font-bold" style="color: var(--primary-color);">年 · 胎元</div>
+            <div class="text-xs opacity-50 mb-3">祖荫根基</div>
+            <div id="yearPillarDisplay" class="pillar-weight">--</div>
+            <div id="yearPillarSub" class="pillar-subweight opacity-50">年柱权重</div>
+          </div>
+          <!-- 月柱 -->
+          <div class="pillar-card text-center p-4 rounded-xl mystic-card" style="border: 1px solid var(--border-color);" onclick="togglePillarDict('month')">
+            <div class="text-2xl mb-1">🌾</div>
+            <div class="text-base font-bold" style="color: var(--primary-color);">月 · 命根</div>
+            <div class="text-xs opacity-50 mb-3">命运兴衰</div>
+            <div id="monthPillarDisplay" class="pillar-weight">--</div>
+            <div id="monthPillarSub" class="pillar-subweight opacity-50">月柱权重</div>
+          </div>
+          <!-- 日柱 -->
+          <div class="pillar-card text-center p-4 rounded-xl mystic-card" style="border: 1px solid var(--border-color);" onclick="togglePillarDict('day')">
+            <div class="text-2xl mb-1">🔥</div>
+            <div class="text-base font-bold" style="color: var(--primary-color);">日 · 本身</div>
+            <div class="text-xs opacity-50 mb-3">自身贵贱</div>
+            <div id="dayPillarDisplay" class="pillar-weight">--</div>
+            <div id="dayPillarSub" class="pillar-subweight opacity-50">日柱权重</div>
+          </div>
+          <!-- 时柱 -->
+          <div class="pillar-card text-center p-4 rounded-xl mystic-card" style="border: 1px solid var(--border-color);" onclick="togglePillarDict('hour')">
+            <div class="text-2xl mb-1">🌌</div>
+            <div class="text-base font-bold" style="color: var(--primary-color);">时 · 归处</div>
+            <div class="text-xs opacity-50 mb-3">归宿结局</div>
+            <div id="hourPillarDisplay" class="pillar-weight">--</div>
+            <div id="hourPillarSub" class="pillar-subweight opacity-50">时柱权重</div>
+          </div>
+        </div>
+        
+        <!-- 四柱详情展开区域 -->
+        <div id="pillarDictExpand" class="pillar-dict-expand mt-4 hidden">
+          <div class="dict-header flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span id="dictIcon" class="text-2xl">🌄</span>
+              <div>
+                <div id="dictTitle" class="font-bold" style="color: var(--primary-color);">年柱 · 胎元</div>
+                <div id="dictSubtitle" class="text-xs opacity-60">祖荫根基 · 先天禀赋</div>
+              </div>
+            </div>
+            <button onclick="togglePillarDict(null)" class="dict-close-btn w-8 h-8 rounded-full border flex items-center justify-center opacity-60 hover:opacity-100" style="border-color: var(--border-color);">×</button>
+          </div>
+          <p id="dictIntro" class="text-sm opacity-60 mb-4 leading-relaxed"></p>
+          <div id="dictContent"></div>
+        </div>
+        
+        <p class="text-center text-xs opacity-30 mt-4">✦ 点击各柱查看权重字典 ✦</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="relative z-10 py-8 px-4 mt-12" style="border-top: 1px solid var(--border-color);">
+    <div class="max-w-6xl mx-auto text-center">
+      <div class="text-2xl mb-4 opacity-20">☯</div>
+      <p class="text-sm opacity-40 mb-2">命理探秘 · 追溯天机之道</p>
+      <p class="text-xs opacity-30">天机命定，半由天定半由人 · 仅供娱乐参考</p>
+    </div>
+  </footer>
+
+  <script>
+    // 主题数据
+    const themes = [
+      { id: "mystic", name: "星辰神秘", nameEn: "Mystic Star", icon: "☯", colors: { primary: "#d4af37", secondary: "#7b68ee" } },
+      { id: "jade", name: "翡翠古韵", nameEn: "Jade Classic", icon: "🎋", colors: { primary: "#2e8b57", secondary: "#98d8c8" } },
+      { id: "sunset", name: "丹霞云锦", nameEn: "Sunset Glow", icon: "🌅", colors: { primary: "#ff6b6b", secondary: "#ffa07a" } },
+      { id: "moonlight", name: "清辉月华", nameEn: "Moonlight", icon: "🌙", colors: { primary: "#c9d6df", secondary: "#52616b" } },
+      { id: "royal", name: "皇家气度", nameEn: "Royal", icon: "👑", colors: { primary: "#8b5cf6", secondary: "#c084fc" } },
+      { id: "lotus", name: "青莲出水", nameEn: "Lotus", icon: "🪷", colors: { primary: "#ec4899", secondary: "#f472b6" } }
+    ];
+    
+    // 完整60甲子数据
+    const jiaZi60 = [
+      "甲子","乙丑","丙寅","丁卯","戊辰","己巳","庚午","辛未","壬申","癸酉",
+      "甲戌","乙亥","丙子","丁丑","戊寅","己卯","庚辰","辛巳","壬午","癸未",
+      "甲申","乙酉","丙戌","丁亥","戊子","己丑","庚寅","辛卯","壬辰","癸巳",
+      "甲午","乙未","丙申","丁酉","戊戌","己亥","庚子","辛丑","壬寅","癸卯",
+      "甲辰","乙巳","丙午","丁未","戊申","己酉","庚戌","辛亥","壬子","癸丑",
+      "甲寅","乙卯","丙辰","丁巳","戊午","己未","庚申","辛酉","壬戌","癸亥"
+    ];
+    
+    // 年柱权重数据（甲子到癸亥）
+    const yearWeights = {
+      "甲子": "1.2", "乙丑": "0.9", "丙寅": "1.2", "丁卯": "0.9", "戊辰": "1.2",
+      "己巳": "1.2", "庚午": "1.0", "辛未": "0.8", "壬申": "1.0", "癸酉": "0.8",
+      "甲戌": "1.2", "乙亥": "0.9", "丙子": "1.2", "丁丑": "0.9", "戊寅": "1.2",
+      "己卯": "0.9", "庚辰": "1.2", "辛巳": "1.2", "壬午": "1.0", "癸未": "0.8",
+      "甲申": "1.0", "乙酉": "0.8", "丙戌": "1.2", "丁亥": "0.9", "戊子": "1.6",
+      "己丑": "0.8", "庚寅": "0.9", "辛卯": "0.8", "壬辰": "1.2", "癸巳": "0.9",
+      "甲午": "1.2", "乙未": "0.9", "丙申": "1.2", "丁酉": "0.9", "戊戌": "1.0",
+      "己亥": "0.9", "庚子": "1.2", "辛丑": "0.8", "壬寅": "0.9", "癸卯": "0.8",
+      "甲辰": "1.0", "乙巳": "0.9", "丙午": "1.2", "丁未": "0.9", "戊申": "1.0",
+      "己酉": "0.8", "庚戌": "1.0", "辛亥": "0.9", "壬子": "1.2", "癸丑": "0.8",
+      "甲寅": "0.9", "乙卯": "0.8", "丙辰": "1.0", "丁巳": "1.2", "戊午": "1.0",
+      "己未": "0.9", "庚申": "1.2", "辛酉": "0.9", "壬戌": "1.0", "癸亥": "0.8"
+    };
+    
+    // 计算年份对应的甲子（基于1984年为甲子年）
+    function getYearGanZhi(year) {
+      const baseYear = 1984; // 最近一个甲子年
+      const baseIndex = 0; // 甲子对应的索引
+      const diff = year - baseYear;
+      const cycleIndex = ((diff % 60) + 60) % 60;
+      return jiaZi60[cycleIndex];
+    }
+    
+    // 生成年份甲子对照表（1949-2029）
+    function generateYearCycleTable() {
+      const table = [];
+      for (let year = 1949; year <= 2029; year++) {
+        table.push({
+          year: year,
+          ganzhi: getYearGanZhi(year),
+          weight: yearWeights[getYearGanZhi(year)]
+        });
+      }
+      return table;
+    }
+    
+    // 四柱权重数据字典
+    const pillarDict = {
+      year: {
+        title: "年柱 · 胎元",
+        subtitle: "祖荫根基 · 先天禀赋",
+        icon: "🌄",
+        intro: "年柱为四柱之首，代表出生时禀受的天地之气，以及祖辈留下的基业和福荫。"
+      },
+      month: {
+        title: "月柱 · 命根",
+        subtitle: "命运兴衰 · 事业发展",
+        icon: "🌾",
+        intro: "月柱为四柱之枢纽，是命理中最重要的柱之一，代表着一个人的核心能力和事业发展。"
+      },
+      day: {
+        title: "日柱 · 本身",
+        subtitle: "自身贵贱 · 个人能力",
+        icon: "🔥",
+        intro: "日柱为四柱之本，代表本人自身，是整个命盘的核心。日主强弱决定了一个人的性格特征与贵贱。"
+      },
+      hour: {
+        title: "时柱 · 归处",
+        subtitle: "归宿结局 · 晚年子孙",
+        icon: "🌌",
+        intro: "时柱为四柱之末，代表一个人的晚年运势和子孙缘分，象征着人生的归宿和终点。"
+      }
+    };
+    
+    // 用户存储数据
+    let storedResult = null;
+    let currentExpandedType = null;
+    
+    // 读取 bone-weight.html 的存储数据
+    function loadStoredData() {
+      try {
+        const savedRaw = localStorage.getItem('boneWeightResults');
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          if (saved && saved.length > 0) {
+            storedResult = saved[saved.length - 1];
+            updatePillarCards();
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+    
+    // 更新四柱卡片显示
+    function updatePillarCards() {
+      if (!storedResult || !storedResult.result) return;
+      const r = storedResult.result;
+      document.getElementById('yearPillarDisplay').textContent = r.yearWeight + '两';
+      document.getElementById('yearPillarSub').textContent = r.yearGZ;
+      document.getElementById('monthPillarDisplay').textContent = r.monthWeight + '两';
+      document.getElementById('monthPillarSub').textContent = r.monthLabel;
+      document.getElementById('dayPillarDisplay').textContent = r.dayWeight + '两';
+      document.getElementById('dayPillarSub').textContent = r.dayLabel;
+      document.getElementById('hourPillarDisplay').textContent = r.hourWeight + '两';
+      document.getElementById('hourPillarSub').textContent = r.hourGZ + '时';
+    }
+    
+    // 展开/收起四柱详情
+    function togglePillarDict(type) {
+      const expandArea = document.getElementById('pillarDictExpand');
+      const cards = document.querySelectorAll('.pillar-card');
+      
+      // 如果点击的是当前已展开的类型，则收起
+      if (currentExpandedType === type && type !== null) {
+        expandArea.classList.add('hidden');
+        cards.forEach(c => c.classList.remove('active'));
+        currentExpandedType = null;
+        return;
+      }
+      
+      // 收起所有卡片的active状态
+      cards.forEach(c => c.classList.remove('active'));
+      
+      // 显示展开区域
+      expandArea.classList.remove('hidden');
+      currentExpandedType = type;
+      
+      // 给当前卡片添加active状态
+      if (type) {
+        const cardIndex = ['year', 'month', 'day', 'hour'].indexOf(type);
+        if (cardIndex >= 0) {
+          cards[cardIndex].classList.add('active');
+        }
+        renderPillarDictContent(type);
+      }
+    }
+    
+    // 渲染四柱详情内容
+    function renderPillarDictContent(type) {
+      const info = pillarDict[type];
+      const yearTable = generateYearCycleTable();
+      
+      // 更新标题
+      document.getElementById('dictIcon').textContent = info.icon;
+      document.getElementById('dictTitle').textContent = info.title;
+      document.getElementById('dictSubtitle').textContent = info.subtitle;
+      document.getElementById('dictIntro').textContent = info.intro;
+      
+      let html = '';
+      
+      // 年柱特殊处理：甲子+年份对照一体化表格
+      if (type === 'year') {
+        // 按甲子分组，获取每个甲子对应的年份
+        const ganzhiYears = {};
+        yearTable.forEach(item => {
+          if (!ganzhiYears[item.ganzhi]) {
+            ganzhiYears[item.ganzhi] = [];
+          }
+          ganzhiYears[item.ganzhi].push(item.year);
+        });
+        
+        html += `<div class="dict-section">
+          <div class="dict-section-title">✦ 六十甲子与年份对照表 (1949-2029) ✦</div>
+          <div class="jiazi-year-table">`;
+        
+        // 按顺序显示60甲子，每行包含：序号 | 甲子名 | 权重 | 对应年份
+        jiaZi60.forEach((gz, index) => {
+          let isHighlight = false;
+          if (storedResult && storedResult.result && storedResult.result.yearGZ === gz) {
+            isHighlight = true;
+          }
+          const years = ganzhiYears[gz] || [];
+          const yearsStr = years.length > 0 ? years.join('、') : '—';
+          const weight = yearWeights[gz] || '—';
+          
+          // 每12个甲子一组（对应12个月的地支）
+          const groupClass = index % 12 === 0 ? ' first-in-group' : '';
+          
+          html += `<div class="jiazi-year-row${isHighlight ? ' highlight' : ''}${groupClass}">
+            <span class="jiazi-index">${index + 1}</span>
+            <span class="jiazi-name">${gz}</span>
+            <span class="jiazi-weight">${weight}两</span>
+            <span class="jiazi-years">${yearsStr}</span>
+          </div>`;
+        });
+        html += `</div></div>`;
+      } else {
+        // 其他柱的字典（使用已有数据）
+        const weightsData = {
+          month: [
+            { key: "正月", val: "0.6" }, { key: "二月", val: "0.7" }, { key: "三月", val: "0.9" },
+            { key: "四月", val: "0.9" }, { key: "五月", val: "0.5" }, { key: "六月", val: "0.6" },
+            { key: "七月", val: "0.5" }, { key: "八月", val: "0.6" }, { key: "九月", val: "0.8" },
+            { key: "十月", val: "0.8" }, { key: "十一月", val: "0.9" }, { key: "腊月", val: "0.5" }
+          ],
+          day: [
+            { key: "初一", val: "1.0" }, { key: "初二", val: "0.8" }, { key: "初三", val: "0.9" },
+            { key: "初四", val: "1.0" }, { key: "初五", val: "1.5" }, { key: "初六", val: "1.3" },
+            { key: "初七", val: "0.8" }, { key: "初八", val: "1.5" }, { key: "初九", val: "1.0" },
+            { key: "初十", val: "0.8" }, { key: "十一", val: "0.9" }, { key: "十二", val: "1.2" },
+            { key: "十三", val: "1.3" }, { key: "十四", val: "1.0" }, { key: "十五", val: "1.5" },
+            { key: "十六", val: "0.8" }, { key: "十七", val: "0.8" }, { key: "十八", val: "0.9" },
+            { key: "十九", val: "0.5" }, { key: "二十", val: "0.8" }, { key: "廿一", val: "0.9" },
+            { key: "廿二", val: "1.5" }, { key: "廿三", val: "1.0" }, { key: "廿四", val: "0.9" },
+            { key: "廿五", val: "1.5" }, { key: "廿六", val: "1.8" }, { key: "廿七", val: "0.7" },
+            { key: "廿八", val: "0.6" }, { key: "廿九", val: "0.7" }, { key: "三十", val: "0.8" }
+          ],
+          hour: [
+            { key: "子时", val: "1.6" }, { key: "丑时", val: "0.6" }, { key: "寅时", val: "0.7" },
+            { key: "卯时", val: "0.8" }, { key: "辰时", val: "0.9" }, { key: "巳时", val: "1.2" },
+            { key: "午时", val: "1.0" }, { key: "未时", val: "0.8" }, { key: "申时", val: "0.9" },
+            { key: "酉时", val: "0.7" }, { key: "戌时", val: "0.9" }, { key: "亥时", val: "1.2" }
+          ]
+        };
+        
+        const data = weightsData[type];
+        if (data) {
+          html += `<div class="dict-grid">`;
+          data.forEach(item => {
+            let isHighlight = false;
+            if (storedResult && storedResult.result) {
+              const r = storedResult.result;
+              if (type === 'month' && item.key === r.monthLabel) isHighlight = true;
+              if (type === 'day' && item.key === r.dayLabel) isHighlight = true;
+              if (type === 'hour' && item.key === r.hourGZ + '时') isHighlight = true;
+            }
+            html += `<div class="dict-item${isHighlight ? ' highlight' : ''}">
+              <span class="key">${item.key}</span>
+              <span class="val">${item.val}两</span>
+            </div>`;
+          });
+          html += `</div>`;
+        }
+      }
+      
+      document.getElementById('dictContent').innerHTML = html;
+    }
+    
+    let currentTheme = 'mystic';
+    
+    // 初始化
+    function init() {
+      initThemeSwitcher();
+      createStarfield();
+      applyTheme(currentTheme);
+      loadStoredData();
+    }
+    
+    // 生成星空
+    function createStarfield() {
+      const starfield = document.getElementById('starfield');
+      starfield.innerHTML = '';
+      const starCount = 100;
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = Math.random() * 2 + 1 + 'px';
+        star.style.height = star.style.width;
+        star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+        star.style.setProperty('--min-opacity', Math.random() * 0.3 + 0.1);
+        star.style.animationDelay = Math.random() * 5 + 's';
+        starfield.appendChild(star);
+      }
+    }
+    
+    // 主题切换
+    function initThemeSwitcher() {
+      const toggle = document.getElementById('themeToggle');
+      const dropdown = document.getElementById('themeDropdown');
+      
+      dropdown.innerHTML = themes.map(theme => `
+        <div class="theme-option ${theme.id === currentTheme ? 'active' : ''}" onclick="changeTheme('${theme.id}')">
+          <div class="theme-option-color" style="background: ${theme.colors.primary};"></div>
+          <div>
+            <div class="font-medium">${theme.icon} ${theme.name}</div>
+            <div class="text-xs opacity-60">${theme.nameEn}</div>
+          </div>
+        </div>
+      `).join('');
+      
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('show');
+      });
+      
+      document.addEventListener('click', () => {
+        dropdown.classList.remove('show');
+      });
+    }
+    
+    function changeTheme(themeId) {
+      currentTheme = themeId;
+      applyTheme(themeId);
+      initThemeSwitcher();
+      setTimeout(createStarfield, 100);
+    }
+    
+    function applyTheme(themeId) {
+      const theme = themes.find(t => t.id === themeId) || themes[0];
+      const colors = theme.colors;
+      
+      document.documentElement.style.setProperty('--primary-color', colors.primary);
+      document.documentElement.style.setProperty('--secondary-color', colors.secondary);
+      document.documentElement.style.setProperty('--glow-color', colors.primary + '50');
+      document.documentElement.style.setProperty('--glow-soft', colors.primary + '20');
+      document.documentElement.style.setProperty('--border-color', colors.primary + '40');
+      document.documentElement.style.setProperty('--btn-text', themeId === 'moonlight' ? '#0a0f14' : '#fff');
+      
+      document.body.className = `theme-${themeId} relative`;
+      document.getElementById('currentThemeIcon').textContent = theme.icon;
+      document.getElementById('headerIcon').textContent = theme.icon;
+    }
+    
+    init();
+  </script>
+</body>
+</html>

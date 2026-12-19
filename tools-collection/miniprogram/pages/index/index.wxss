@@ -1,0 +1,288 @@
+/**index.wxss**/
+@import '../../app.wxss';
+
+.container {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+/* 顶部标题区 */
+.header {
+  text-align: center;
+  padding: 60rpx 32rpx;
+}
+
+.yinyang-icon {
+  width: 160rpx;
+  height: 160rpx;
+  margin: 0 auto 32rpx;
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80rpx;
+  animation: float 4s ease-in-out infinite;
+  box-shadow: 0 0 40rpx rgba(212, 175, 55, 0.3);
+}
+
+.header-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #e8d5b7;
+  margin-bottom: 16rpx;
+}
+
+.header-subtitle {
+  font-size: 24rpx;
+  color: rgba(212, 175, 55, 0.6);
+  margin-bottom: 32rpx;
+}
+
+.header-tag {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #d4af37;
+  margin-bottom: 32rpx;
+}
+
+.header-desc {
+  font-size: 28rpx;
+  color: rgba(232, 213, 183, 0.7);
+  line-height: 1.8;
+  max-width: 600rpx;
+  margin: 0 auto;
+}
+
+/* 入口按钮 */
+.entry-btn {
+  margin: 48rpx 32rpx;
+}
+
+.entry-btn navigator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  border-radius: 40rpx;
+  box-shadow: 0 10rpx 40rpx rgba(212, 175, 55, 0.3);
+}
+
+.entry-btn text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #0a0a14;
+}
+
+.entry-btn .arrow {
+  font-size: 28rpx;
+}
+
+/* 四柱展示 */
+.pillars {
+  display: flex;
+  justify-content: center;
+  gap: 48rpx;
+  margin: 48rpx 32rpx;
+  padding: 32rpx;
+}
+
+.pillar-item {
+  text-align: center;
+}
+
+.pillar-icon {
+  font-size: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.pillar-name {
+  font-size: 22rpx;
+  color: rgba(232, 213, 183, 0.5);
+}
+
+.pillar-desc {
+  font-size: 24rpx;
+  color: #d4af37;
+  margin-top: 4rpx;
+}
+
+/* 工具列表 */
+.tools-section {
+  padding: 0 32rpx;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.section-tag {
+  font-size: 24rpx;
+  color: rgba(212, 175, 55, 0.5);
+  margin-bottom: 8rpx;
+}
+
+.section-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #e8d5b7;
+}
+
+.tools-list {
+  margin-top: 32rpx;
+}
+
+.tool-item {
+  margin-bottom: 24rpx;
+}
+
+.tool-item navigator {
+  display: block;
+}
+
+.tool-icon-box {
+  width: 100rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(184, 134, 11, 0.2));
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+  box-shadow: 0 0 30rpx rgba(212, 175, 55, 0.2);
+}
+
+.tool-icon {
+  font-size: 48rpx;
+}
+
+.tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.tool-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #e8d5b7;
+}
+
+.tool-arrow {
+  color: #d4af37;
+  font-size: 28rpx;
+}
+
+.tool-desc {
+  font-size: 26rpx;
+  color: rgba(232, 213, 183, 0.6);
+  line-height: 1.6;
+}
+
+/* 占位工具 */
+.placeholder-item {
+  opacity: 0.5;
+}
+
+.placeholder-item .tool-icon-box {
+  background: rgba(232, 213, 183, 0.05);
+  box-shadow: none;
+}
+
+/* 关于部分 */
+.about-section {
+  margin: 48rpx 32rpx;
+  padding: 32rpx;
+}
+
+.about-content {
+  color: rgba(232, 213, 183, 0.7);
+  font-size: 26rpx;
+  line-height: 2;
+  margin-bottom: 32rpx;
+}
+
+.about-item {
+  position: relative;
+  padding-left: 32rpx;
+  border-left: 2rpx solid rgba(212, 175, 55, 0.3);
+  margin-bottom: 24rpx;
+}
+
+.about-item::before {
+  content: '◆';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #d4af37;
+  font-size: 20rpx;
+  transform: translateX(-50%);
+}
+
+.about-highlight {
+  color: #d4af37;
+  font-weight: bold;
+}
+
+.four-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+}
+
+.four-pillar-item {
+  text-align: center;
+  padding: 20rpx 8rpx;
+  background: rgba(212, 175, 55, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  border-radius: 16rpx;
+}
+
+.four-pillar-icon {
+  font-size: 36rpx;
+  margin-bottom: 8rpx;
+}
+
+.four-pillar-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #d4af37;
+}
+
+.four-pillar-desc {
+  font-size: 20rpx;
+  color: rgba(232, 213, 183, 0.5);
+  margin-top: 4rpx;
+}
+
+/* 页脚 */
+.footer {
+  text-align: center;
+  padding: 48rpx 32rpx;
+  border-top: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.footer-icon {
+  font-size: 48rpx;
+  color: rgba(212, 175, 55, 0.3);
+  margin-bottom: 16rpx;
+}
+
+.footer-text {
+  font-size: 24rpx;
+  color: rgba(232, 213, 183, 0.4);
+  margin-bottom: 8rpx;
+}
+
+.footer-disclaimer {
+  font-size: 20rpx;
+  color: rgba(232, 213, 183, 0.3);
+}

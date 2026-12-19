@@ -1,0 +1,164 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 顶部标题区 -->
+  <view class="header">
+    <view class="yinyang-icon">☯</view>
+    <view class="header-title">命理探秘</view>
+    <view class="header-subtitle">追溯天机之道</view>
+    <view class="header-tag">✦ 千年命理智慧 ✦</view>
+    <view class="header-desc">
+      据唐代袁天罡所创称骨之法，以年、月、日、时四柱定命。
+      骨重既出，歌诀自显，命运吉凶，了然于胸。
+    </view>
+  </view>
+
+  <!-- 入口按钮 -->
+  <view class="entry-btn">
+    <navigator url="../bone-weight/bone-weight">
+      <text>踏入命途</text>
+      <text class="arrow">→</text>
+    </navigator>
+  </view>
+
+  <!-- 四柱展示 -->
+  <view class="pillars">
+    <view class="pillar-item">
+      <view class="pillar-icon">🌓</view>
+      <view class="pillar-name">年柱</view>
+      <view class="pillar-desc">胎元</view>
+    </view>
+    <view class="pillar-item">
+      <view class="pillar-icon">🌙</view>
+      <view class="pillar-name">月柱</view>
+      <view class="pillar-desc">命根</view>
+    </view>
+    <view class="pillar-item">
+      <view class="pillar-icon">🌑</view>
+      <view class="pillar-name">日柱</view>
+      <view class="pillar-desc">本身</view>
+    </view>
+    <view class="pillar-item">
+      <view class="pillar-icon">⭐</view>
+      <view class="pillar-name">时柱</view>
+      <view class="pillar-desc">归处</view>
+    </view>
+  </view>
+
+  <!-- 分割线 -->
+  <view class="divider" style="margin: 0 64rpx;"></view>
+
+  <!-- 工具列表 -->
+  <view class="tools-section">
+    <view class="section-header">
+      <view class="section-tag">✦ 法器集 ✦</view>
+      <view class="section-title">命理法器</view>
+    </view>
+
+    <view class="tools-list">
+      <!-- 称骨游戏 -->
+      <view class="tool-item">
+        <navigator url="../bone-weight/bone-weight">
+          <view class="mystic-card">
+            <view class="tool-header">
+              <view class="tool-icon-box">
+                <text class="tool-icon">⚖️</text>
+              </view>
+              <view class="label-tag">命理</view>
+            </view>
+            <view class="tool-name">称骨之术</view>
+            <view class="tool-desc" style="margin-top: 16rpx;">
+              以四柱八字为基，算得骨重，对照千年流传之称骨歌，窥探命运玄机。
+            </view>
+            <view class="tool-arrow" style="margin-top: 16rpx;">开启命途 →</view>
+          </view>
+        </navigator>
+      </view>
+
+      <!-- 占位工具 -->
+      <view class="tool-item placeholder-item">
+        <view class="mystic-card">
+          <view class="tool-header">
+            <view class="tool-icon-box">
+              <text class="tool-icon">🔮</text>
+            </view>
+            <view class="label-tag" style="background: rgba(232, 213, 183, 0.05); border-color: rgba(232, 213, 183, 0.2); color: rgba(232, 213, 183, 0.5);">待启</view>
+          </view>
+          <view class="tool-name" style="color: rgba(232, 213, 183, 0.5);">更多法器</view>
+          <view class="tool-desc" style="color: rgba(232, 213, 183, 0.4);">
+            天机不可泄露，更多法器正在酝酿中...
+          </view>
+        </view>
+      </view>
+
+      <!-- 占位工具 -->
+      <view class="tool-item placeholder-item">
+        <view class="mystic-card">
+          <view class="tool-header">
+            <view class="tool-icon-box">
+              <text class="tool-icon">📜</text>
+            </view>
+            <view class="label-tag" style="background: rgba(232, 213, 183, 0.05); border-color: rgba(232, 213, 183, 0.2); color: rgba(232, 213, 183, 0.5);">待启</view>
+          </view>
+          <view class="tool-name" style="color: rgba(232, 213, 183, 0.5);">更多法器</view>
+          <view class="tool-desc" style="color: rgba(232, 213, 183, 0.4);">
+            命理之道，博大精深，敬请期待...
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关于部分 -->
+  <view class="about-section">
+    <view class="mystic-card">
+      <view class="section-header" style="margin-bottom: 32rpx;">
+        <view class="section-tag">✦ 典籍渊源 ✦</view>
+        <view class="section-title">称骨算命之源</view>
+      </view>
+
+      <view class="about-content">
+        <view class="about-item">
+          <text><text class="about-highlight">称骨算命</text>，乃唐代著名命理学家袁天罡所创。相传袁天罡精通风水术数，能以人之出生时辰推算一生富贵贫贱。</text>
+        </view>
+        <view class="about-item">
+          <text>其理论核心在于：将人出生的<text class="about-highlight">年、月、日、时</text>各配以一定重量，合计得出总骨重，再依此重量查对歌诀，便可知命运走向。</text>
+        </view>
+        <view class="about-item" style="margin-bottom: 0;">
+          <text>轻重之间，暗藏玄机。<text class="about-highlight">骨重者，禀天地之气，受命于天</text>。此法虽简，却涵盖命理之精华。</text>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="four-pillars">
+        <view class="four-pillar-item">
+          <view class="four-pillar-icon">🌄</view>
+          <view class="four-pillar-name">年</view>
+          <view class="four-pillar-desc">祖荫根基</view>
+        </view>
+        <view class="four-pillar-item">
+          <view class="four-pillar-icon">🌾</view>
+          <view class="four-pillar-name">月</view>
+          <view class="four-pillar-desc">命运兴衰</view>
+        </view>
+        <view class="four-pillar-item">
+          <view class="four-pillar-icon">🔥</view>
+          <view class="four-pillar-name">日</view>
+          <view class="four-pillar-desc">自身贵贱</view>
+        </view>
+        <view class="four-pillar-item">
+          <view class="four-pillar-icon">🌌</view>
+          <view class="four-pillar-name">时</view>
+          <view class="four-pillar-desc">归宿结局</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 页脚 -->
+  <view class="footer">
+    <view class="footer-icon">☯</view>
+    <view class="footer-text">命理探秘 · 追溯天机之道</view>
+    <view class="footer-disclaimer">天机命定，半由天定半由人 · 仅供娱乐参考</view>
+  </view>
+</view>

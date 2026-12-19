@@ -1,0 +1,200 @@
+/**app.wxss**/
+/* 命理探秘 - 神秘风格全局样式 */
+
+page {
+  background: linear-gradient(180deg, #0a0a14 0%, #12121f 50%, #1a1a2e 100%);
+  min-height: 100vh;
+  color: #e8d5b7;
+  font-family: 'Noto Serif SC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* 神秘色系变量 */
+.mystic-gold {
+  color: #d4af37;
+}
+
+.mystic-light {
+  color: #e8d5b7;
+}
+
+.mystic-dark {
+  color: #0a0a14;
+}
+
+.mystic-deep {
+  color: #12121f;
+}
+
+.mystic-glow {
+  color: #7b68ee;
+}
+
+/* 神秘卡片 */
+.mystic-card {
+  background: linear-gradient(145deg, rgba(26, 26, 46, 0.8), rgba(18, 18, 31, 0.9));
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.mystic-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+}
+
+/* 标签 */
+.label-tag {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 20rpx;
+  padding: 8rpx 24rpx;
+  font-size: 22rpx;
+  color: #d4af37;
+}
+
+/* 分割线 */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+  margin: 24rpx 0;
+}
+
+/* 按钮样式 */
+.btn-mystic {
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  border-radius: 24rpx;
+  padding: 24rpx 48rpx;
+  font-weight: bold;
+  font-size: 32rpx;
+  color: #0a0a14;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-mystic::after {
+  border: none;
+}
+
+.btn-mystic-hover {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+/* 输入框 */
+.select-field {
+  background: linear-gradient(145deg, rgba(26, 26, 46, 0.9), rgba(18, 18, 31, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 16rpx;
+  padding: 28rpx 32rpx;
+  font-size: 28rpx;
+  color: #e8d5b7;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 结果卡片 */
+.result-card {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.15), rgba(184, 134, 11, 0.1));
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 32rpx;
+  padding: 48rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 四柱格子 */
+.pillar-box {
+  background: linear-gradient(145deg, rgba(26, 26, 46, 0.6), rgba(18, 18, 31, 0.8));
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+}
+
+/* 浮动动画 */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-anim {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 脉动动画 */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20rpx rgba(212, 175, 55, 0.2); }
+  50% { box-shadow: 0 0 40rpx rgba(212, 175, 55, 0.4); }
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* 淡入动画 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+/* 通用容器 */
+.container {
+  padding: 32rpx;
+}
+
+/* 标题 */
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #e8d5b7;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+/* 描述文字 */
+.desc-text {
+  font-size: 26rpx;
+  color: rgba(232, 213, 183, 0.6);
+  line-height: 1.6;
+}
+
+/* 重量显示 */
+.weight-display {
+  font-size: 100rpx;
+  font-weight: bold;
+  background: linear-gradient(135deg, #d4af37, #f0d78c, #d4af37);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 工具卡片 */
+.tool-card {
+  background: linear-gradient(145deg, rgba(26, 26, 46, 0.8), rgba(18, 18, 31, 0.9));
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  transition: all 0.3s ease;
+}
+
+.tool-card:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 禁用状态 */
+.disabled-card {
+  opacity: 0.5;
+}

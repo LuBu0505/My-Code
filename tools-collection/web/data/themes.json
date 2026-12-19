@@ -1,0 +1,106 @@
+{
+  "themes": [
+    {
+      "id": "mystic",
+      "name": "星辰神秘",
+      "nameEn": "Mystic Star",
+      "description": "深邃星空，阴阳八卦，命理探秘",
+      "colors": {
+        "primary": "#d4af37",
+        "secondary": "#7b68ee",
+        "background": "#0a0a14",
+        "backgroundEnd": "#1a1a2e",
+        "text": "#e8d5b7",
+        "card": "rgba(26, 26, 46, 0.9)",
+        "accent": "#00d4aa"
+      },
+      "effects": ["stars", "yinyang", "glow"],
+      "icon": "☯"
+    },
+    {
+      "id": "jade",
+      "name": "翡翠古韵",
+      "nameEn": "Jade Classic",
+      "description": "翠玉生辉，古典雅致，福泽绵长",
+      "colors": {
+        "primary": "#2e8b57",
+        "secondary": "#98d8c8",
+        "background": "#0d1f0d",
+        "backgroundEnd": "#1a3a1a",
+        "text": "#e8f5e9",
+        "card": "rgba(30, 70, 40, 0.9)",
+        "accent": "#ffd700"
+      },
+      "effects": ["jade", "bamboo", "subtle-glow"],
+      "icon": "🎋"
+    },
+    {
+      "id": "sunset",
+      "name": "丹霞云锦",
+      "nameEn": "Sunset Glow",
+      "description": "落霞满天，云锦灿烂，锦绣前程",
+      "colors": {
+        "primary": "#ff6b6b",
+        "secondary": "#ffa07a",
+        "background": "#1a0a0a",
+        "backgroundEnd": "#2d1810",
+        "text": "#ffe4d4",
+        "card": "rgba(60, 30, 20, 0.9)",
+        "accent": "#ffd93d"
+      },
+      "effects": ["clouds", "sunset", "warm-glow"],
+      "icon": "🌅"
+    },
+    {
+      "id": "moonlight",
+      "name": "清辉月华",
+      "nameEn": "Moonlight",
+      "description": "清辉如洗，月华如水，静谧致远",
+      "colors": {
+        "primary": "#c9d6df",
+        "secondary": "#52616b",
+        "background": "#0a0f14",
+        "backgroundEnd": "#141e26",
+        "text": "#e8eef2",
+        "card": "rgba(26, 36, 46, 0.9)",
+        "accent": "#87ceeb"
+      },
+      "effects": ["moon", "water", "silvery"],
+      "icon": "🌙"
+    },
+    {
+      "id": "royal",
+      "name": "皇家气度",
+      "nameEn": "Royal",
+      "description": "皇家气度，紫禁威严，尊贵典雅",
+      "colors": {
+        "primary": "#8b5cf6",
+        "secondary": "#c084fc",
+        "background": "#0f0a1a",
+        "backgroundEnd": "#1a0f2e",
+        "text": "#f0e6ff",
+        "card": "rgba(40, 20, 60, 0.9)",
+        "accent": "#fbbf24"
+      },
+      "effects": ["royal", "gold-border", "ornate"],
+      "icon": "👑"
+    },
+    {
+      "id": "lotus",
+      "name": "青莲出水",
+      "nameEn": "Lotus",
+      "description": "青莲出水，亭亭净植，超然物外",
+      "colors": {
+        "primary": "#ec4899",
+        "secondary": "#f472b6",
+        "background": "#0a0f14",
+        "backgroundEnd": "#141a1f",
+        "text": "#fdf2f8",
+        "card": "rgba(30, 20, 30, 0.9)",
+        "accent": "#fef3c7"
+      },
+      "effects": ["lotus", "petal", "elegant"],
+      "icon": "🪷"
+    }
+  ]
+}

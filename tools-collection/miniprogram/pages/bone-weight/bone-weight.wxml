@@ -1,0 +1,200 @@
+<!--pages/bone-weight/bone-weight.wxml-->
+<view class="container" style="background: linear-gradient(180deg, {{themeColors.background}} 0%, {{themeColors.backgroundEnd}} 100%); color: {{themeColors.text}};">
+  
+  <!-- 顶部导航 -->
+  <view class="header-card" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}40;">
+    <navigator open-type="navigateBack" class="back-btn" style="background: {{themeColors.primary}};">
+      <text class="back-icon">←</text>
+    </navigator>
+    <view class="header-info">
+      <view class="header-title" style="color: {{themeColors.text}};">称骨之术</view>
+      <view class="header-subtitle" style="color: {{themeColors.primary}}; opacity: 0.7;">窥探天机 · 测算命数</view>
+    </view>
+    <view class="theme-btn" bindtap="openThemePicker" style="border-color: {{themeColors.primary}};">
+      <text>{{currentTheme === 'mystic' ? '☯' : currentTheme === 'jade' ? '🎋' : currentTheme === 'sunset' ? '🌅' : currentTheme === 'moonlight' ? '🌙' : currentTheme === 'royal' ? '👑' : '🪷'}}</text>
+    </view>
+  </view>
+
+  <!-- 游戏说明 -->
+  <view class="intro-card" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}40;">
+    <view class="intro-icon" style="background: {{themeColors.primary}}30;">
+      <text class="intro-icon-text">📜</text>
+    </view>
+    <view class="intro-content">
+      <view class="intro-title" style="color: {{themeColors.primary}};">测算须知</view>
+      <view class="intro-desc">请选择您的出生年份（支持农历/公历切换）、农历月份、日期及时辰。诸般信息齐备，天机方可显现。</view>
+    </view>
+  </view>
+
+  <!-- 输入表单 -->
+  <view class="form-card" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}40;">
+    <view class="form-title" style="color: {{themeColors.primary}};">✦ 输入生辰信息 ✦</view>
+    
+    <!-- 日历类型切换 -->
+    <view class="calendar-toggle">
+      <view class="toggle-btn {{calendarType === 'lunar' ? 'active' : ''}}" 
+            bindtap="switchCalendarType" data-type="lunar"
+            style="{{calendarType === 'lunar' ? 'background:' + themeColors.primary + ';color:' + (currentTheme === 'moonlight' ? '#0a0f14' : '#fff') : ''}}">
+        农历
+      </view>
+      <view class="toggle-btn {{calendarType === 'solar' ? 'active' : ''}}" 
+            bindtap="switchCalendarType" data-type="solar"
+            style="{{calendarType === 'solar' ? 'background:' + themeColors.primary + ';color:' + (currentTheme === 'moonlight' ? '#0a0f14' : '#fff') : ''}}">
+        公历
+      </view>
+    </view>
+    
+    <!-- 年份选择 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">🌓</text>
+        <text>出生年份</text>
+        <text class="label-hint">({{calendarTypeName}})</text>
+      </view>
+      <picker bindchange="onYearChange" value="{{yearIndex}}" range="{{years}}" range-key="name">
+        <view class="picker-field" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}50; color: {{themeColors.text}};">
+          {{selectedYear || '请选择年份'}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 月份选择 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">🌙</text>
+        <text>出生月份（农历）</text>
+      </view>
+      <picker bindchange="onMonthChange" value="{{monthIndex}}" range="{{months}}" range-key="name">
+        <view class="picker-field" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}50; color: {{themeColors.text}};">
+          {{selectedMonth || '请选择月份'}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 日期选择 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">🌑</text>
+        <text>出生日期（农历）</text>
+      </view>
+      <picker bindchange="onDayChange" value="{{dayIndex}}" range="{{days}}" range-key="name">
+        <view class="picker-field" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}50; color: {{themeColors.text}};">
+          {{selectedDay || '请选择日期'}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 时辰选择 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">⭐</text>
+        <text>出生时辰</text>
+      </view>
+      <picker bindchange="onHourChange" value="{{hourIndex}}" range="{{hours}}" range-key="name">
+        <view class="picker-field" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}50; color: {{themeColors.text}};">
+          {{selectedHour || '请选择时辰'}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 测算按钮 -->
+    <button class="calc-btn" bindtap="onCalculate" style="background: linear-gradient(135deg, {{themeColors.primary}}, {{themeColors.secondary}}); color: {{currentTheme === 'moonlight' ? '#0a0f14' : '#fff'}};">
+      <text>⚖️ 测算命数</text>
+    </button>
+  </view>
+
+  <!-- 结果展示 -->
+  <view class="result-area {{showResult ? 'show' : ''}}">
+    <!-- 骨重显示 -->
+    <view class="weight-card" style="background: {{themeColors.primary}}20; border-color: {{themeColors.primary}};">
+      <view class="weight-icon pulse-glow" style="background: {{themeColors.primary}}30;">
+        <text class="weight-icon-text">⚖️</text>
+      </view>
+      <view class="weight-label">命定骨重</view>
+      <view class="weight-value" style="color: {{themeColors.primary}}; -webkit-text-stroke: 1px {{themeColors.primary}};">{{result.totalWeight}}</view>
+      <view class="weight-unit">两</view>
+    </view>
+
+    <!-- 四柱权重 -->
+    <view class="pillar-card" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}40;">
+      <view class="pillar-title" style="color: {{themeColors.primary}};">四柱权重</view>
+      <view class="pillar-hint">点击各柱查看详情</view>
+      <view class="pillar-grid">
+        <view class="pillar-box" bindtap="showPillarDetail" data-type="year" style="border-color: {{themeColors.primary}}30;">
+          <view class="pillar-name">年柱 · 祖荫</view>
+          <view class="pillar-value" style="color: {{themeColors.primary}};">{{result.yearGz}}</view>
+          <view class="pillar-weight">{{result.yearWeight}} 两</view>
+        </view>
+        <view class="pillar-box" bindtap="showPillarDetail" data-type="month" style="border-color: {{themeColors.primary}}30;">
+          <view class="pillar-name">月柱 · 命运</view>
+          <view class="pillar-value" style="color: {{themeColors.primary}};">{{result.monthLabel}}</view>
+          <view class="pillar-weight">{{result.monthWeight}} 两</view>
+        </view>
+        <view class="pillar-box" bindtap="showPillarDetail" data-type="day" style="border-color: {{themeColors.primary}}30;">
+          <view class="pillar-name">日柱 · 本身</view>
+          <view class="pillar-value" style="color: {{themeColors.primary}};">{{result.dayLabel}}</view>
+          <view class="pillar-weight">{{result.dayWeight}} 两</view>
+        </view>
+        <view class="pillar-box" bindtap="showPillarDetail" data-type="hour" style="border-color: {{themeColors.primary}}30;">
+          <view class="pillar-name">时柱 · 归宿</view>
+          <view class="pillar-value" style="color: {{themeColors.primary}};">{{result.hourGz}}时</view>
+          <view class="pillar-weight">{{result.hourWeight}} 两</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 称骨歌 -->
+    <view class="song-card" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}40;">
+      <view class="song-title" style="color: {{themeColors.primary}};">命理谶言</view>
+      <view class="song-content" style="background: {{themeColors.primary}}10; border-color: {{themeColors.primary}}30;">
+        <text class="song-text">"{{result.song}}"</text>
+      </view>
+      <view class="divider-line" style="background: linear-gradient(90deg, transparent, {{themeColors.primary}}50, transparent);"></view>
+      <view class="song-desc">{{result.description}}</view>
+    </view>
+
+    <!-- 重新测算 -->
+    <button class="reset-btn" bindtap="onReset" style="border-color: {{themeColors.primary}}50; color: {{themeColors.primary}};">
+      重新测算
+    </button>
+  </view>
+
+  <!-- 权重详情弹窗 -->
+  <view class="detail-popup {{showWeightDetail ? 'show' : ''}}" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}};">
+    <view class="popup-header">
+      <view class="popup-title" style="color: {{themeColors.primary}};">{{weightDetailTitle}}</view>
+      <view class="popup-close" bindtap="closeWeightDetail" style="background: {{themeColors.primary}}; color: {{currentTheme === 'moonlight' ? '#0a0f14' : '#fff'}};">×</view>
+    </view>
+    <view class="popup-content">{{weightDetailContent}}</view>
+  </view>
+  <view class="popup-overlay {{showWeightDetail ? 'show' : ''}}" bindtap="closeWeightDetail"></view>
+
+  <!-- 主题选择弹窗 -->
+  <view class="theme-popup {{showThemePicker ? 'show' : ''}}" style="background: {{themeColors.card}}; border-color: {{themeColors.primary}}50;">
+    <view class="popup-header">
+      <view class="popup-title" style="color: {{themeColors.primary}};">选择主题风格</view>
+      <view class="popup-close" bindtap="closeThemePicker" style="background: {{themeColors.primary}}; color: {{currentTheme === 'moonlight' ? '#0a0f14' : '#fff'}};">×</view>
+    </view>
+    <view class="theme-list">
+      <view class="theme-item {{item.id === currentTheme ? 'active' : ''}}" 
+            wx:for="{{themes}}" 
+            wx:key="id"
+            bindtap="selectTheme" 
+            data-id="{{item.id}}"
+            style="{{item.id === currentTheme ? 'background:' + item.colors.primary + ';' : ''}}">
+        <view class="theme-color" style="background: {{item.colors.primary}};"></view>
+        <view class="theme-info">
+          <view class="theme-name">{{item.icon}} {{item.name}}</view>
+        </view>
+        <view class="theme-check" wx:if="{{item.id === currentTheme}}">✓</view>
+      </view>
+    </view>
+  </view>
+  <view class="popup-overlay {{showThemePicker ? 'show' : ''}}" bindtap="closeThemePicker"></view>
+
+  <!-- 页脚 -->
+  <view class="footer" style="border-color: {{themeColors.primary}}20;">
+    <view class="footer-icon" style="opacity: 0.2;">☯</view>
+    <view class="footer-text" style="opacity: 0.4;">天机命定，半由天定半由人 · 仅供娱乐参考</view>
+  </view>
+</view>

@@ -1,0 +1,512 @@
+/* pages/bone-weight/bone-weight.wxss */
+
+.container {
+  min-height: 100vh;
+  padding: 0 24rpx 60rpx;
+}
+
+/* 顶部导航 */
+.header-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1px solid;
+  margin: 0 -24rpx;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+}
+
+.back-icon {
+  font-size: 32rpx;
+  color: inherit;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.header-subtitle {
+  font-size: 22rpx;
+  margin-top: 4rpx;
+}
+
+.theme-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+
+/* 游戏说明 */
+.intro-card {
+  display: flex;
+  align-items: flex-start;
+  padding: 32rpx;
+  border-radius: 24rpx;
+  border: 1px solid;
+  margin-top: 24rpx;
+}
+
+.intro-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.intro-icon-text {
+  font-size: 36rpx;
+}
+
+.intro-content {
+  flex: 1;
+}
+
+.intro-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.intro-desc {
+  font-size: 24rpx;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+/* 表单卡片 */
+.form-card {
+  padding: 32rpx;
+  border-radius: 24rpx;
+  border: 1px solid;
+  margin-top: 24rpx;
+}
+
+.form-title {
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 32rpx;
+}
+
+/* 日历类型切换 */
+.calendar-toggle {
+  display: flex;
+  background: rgba(0,0,0,0.2);
+  border-radius: 16rpx;
+  padding: 6rpx;
+  margin-bottom: 32rpx;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 16rpx;
+  text-align: center;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  transition: all 0.3s ease;
+}
+
+/* 表单项 */
+.form-item {
+  margin-bottom: 28rpx;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  margin-bottom: 12rpx;
+}
+
+.label-icon {
+  margin-right: 12rpx;
+}
+
+.label-hint {
+  font-size: 22rpx;
+  opacity: 0.5;
+  margin-left: 8rpx;
+}
+
+.picker-field {
+  border: 1px solid;
+  border-radius: 16rpx;
+  padding: 24rpx 32rpx;
+  font-size: 28rpx;
+}
+
+/* 测算按钮 */
+.calc-btn {
+  width: 100%;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-top: 32rpx;
+  border: none;
+}
+
+.calc-btn::after {
+  border: none;
+}
+
+/* 结果区域 */
+.result-area {
+  display: none;
+  margin-top: 24rpx;
+}
+
+.result-area.show {
+  display: block;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 骨重卡片 */
+.weight-card {
+  padding: 48rpx;
+  border-radius: 32rpx;
+  border: 1px solid;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.weight-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 60%);
+  animation: rotate 10s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.weight-icon {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin: 0 auto 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulse-glow {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.weight-icon-text {
+  font-size: 48rpx;
+}
+
+.weight-label {
+  font-size: 26rpx;
+  opacity: 0.7;
+  margin-bottom: 16rpx;
+}
+
+.weight-value {
+  font-size: 120rpx;
+  font-weight: bold;
+  position: relative;
+  z-index: 1;
+}
+
+.weight-unit {
+  font-size: 28rpx;
+  opacity: 0.6;
+  position: relative;
+  z-index: 1;
+}
+
+/* 四柱权重卡片 */
+.pillar-card {
+  padding: 32rpx;
+  border-radius: 24rpx;
+  border: 1px solid;
+  margin-top: 24rpx;
+}
+
+.pillar-title {
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.pillar-hint {
+  text-align: center;
+  font-size: 22rpx;
+  opacity: 0.5;
+  margin-bottom: 24rpx;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.pillar-box {
+  padding: 24rpx;
+  border-radius: 16rpx;
+  border: 1px solid;
+  text-align: center;
+  background: rgba(0,0,0,0.1);
+}
+
+.pillar-name {
+  font-size: 22rpx;
+  opacity: 0.5;
+  margin-bottom: 8rpx;
+}
+
+.pillar-value {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.pillar-weight {
+  font-size: 24rpx;
+  opacity: 0.6;
+}
+
+/* 称骨歌卡片 */
+.song-card {
+  padding: 32rpx;
+  border-radius: 24rpx;
+  border: 1px solid;
+  margin-top: 24rpx;
+}
+
+.song-title {
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 24rpx;
+}
+
+.song-content {
+  padding: 32rpx;
+  border-radius: 20rpx;
+  border: 1px solid;
+  margin-bottom: 24rpx;
+}
+
+.song-text {
+  font-size: 30rpx;
+  text-align: center;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.divider-line {
+  height: 1px;
+  margin-bottom: 24rpx;
+}
+
+.song-desc {
+  font-size: 26rpx;
+  text-align: center;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+/* 重新测算按钮 */
+.reset-btn {
+  width: 100%;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-top: 24rpx;
+  background: transparent;
+  border: 1px solid;
+}
+
+.reset-btn::after {
+  border: none;
+}
+
+/* 详情弹窗 */
+.detail-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: 90%;
+  max-width: 600rpx;
+  border-radius: 32rpx;
+  border: 2px solid;
+  padding: 40rpx;
+  z-index: 100;
+  display: none;
+}
+
+.detail-popup.show {
+  display: block;
+  animation: popupIn 0.3s ease-out;
+}
+
+@keyframes popupIn {
+  from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.popup-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.popup-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.popup-content {
+  font-size: 26rpx;
+  line-height: 1.8;
+  opacity: 0.8;
+  white-space: pre-line;
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 99;
+  display: none;
+}
+
+.popup-overlay.show {
+  display: block;
+}
+
+/* 主题选择弹窗 */
+.theme-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: 85%;
+  max-width: 640rpx;
+  border-radius: 32rpx;
+  border: 1px solid;
+  padding: 32rpx;
+  z-index: 100;
+  display: none;
+}
+
+.theme-popup.show {
+  display: block;
+  animation: popupIn 0.3s ease-out;
+}
+
+.theme-list {
+  max-height: 600rpx;
+  overflow-y: auto;
+}
+
+.theme-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  transition: all 0.2s ease;
+}
+
+.theme-color {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  border: 4rpx solid rgba(255,255,255,0.3);
+}
+
+.theme-info {
+  flex: 1;
+}
+
+.theme-name {
+  font-size: 28rpx;
+}
+
+.theme-check {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 页脚 */
+.footer {
+  text-align: center;
+  padding: 48rpx 24rpx 24rpx;
+  border-top: 1px solid;
+  margin-top: 48rpx;
+}
+
+.footer-icon {
+  font-size: 48rpx;
+  margin-bottom: 16rpx;
+}
+
+.footer-text {
+  font-size: 22rpx;
+}

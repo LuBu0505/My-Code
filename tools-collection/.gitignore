@@ -1,0 +1,16 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# 日志
+*.log
+
+# 小程序开发者工具私有配置
+miniprogram/project.private.config.json
