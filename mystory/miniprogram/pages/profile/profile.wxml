@@ -1,0 +1,166 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page-container">
+
+  <!-- 头部用户信息 -->
+  <view class="header-section">
+    <view class="header-bg"></view>
+    <view class="user-card">
+      <!-- 头像 -->
+      <image
+        class="avatar"
+        src="{{userInfo.avatar_url || '/assets/icons/default-avatar.png'}}"
+        mode="aspectFill"
+      />
+      <!-- 昵称区 -->
+      <view class="user-info-area">
+        <block wx:if="{{!editingNickname}}">
+          <view class="nickname-row">
+            <text class="nickname">{{userInfo.nickname || '未设置昵称'}}</text>
+            <image
+              src="/assets/icons/edit.png"
+              class="edit-nickname-icon"
+              bindtap="startEditNickname"
+            />
+          </view>
+          <text class="user-id">ID: {{userInfo.id}}</text>
+        </block>
+        <block wx:else>
+          <view class="nickname-edit">
+            <input
+              class="nickname-input"
+              value="{{newNickname}}"
+              bindinput="onNicknameInput"
+              placeholder="输入新昵称"
+              maxlength="20"
+              focus
+            />
+            <view class="nickname-edit-btns">
+              <text class="cancel-btn" bindtap="cancelEditNickname">取消</text>
+              <text class="save-btn" bindtap="saveNickname">保存</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 统计数字 -->
+    <view class="stats-row">
+      <view class="stat-item" bindtap="goTimeline">
+        <text class="stat-num">{{stats.total_stories || 0}}</text>
+        <text class="stat-label">故事</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.total_photos || 0}}</text>
+        <text class="stat-label">照片</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.total_videos || 0}}</text>
+        <text class="stat-label">视频</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.total_locations || 0}}</text>
+        <text class="stat-label">地点</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速入口 -->
+  <view class="quick-actions">
+    <view class="quick-item" bindtap="goCreate">
+      <image src="/assets/icons/add-active.png" class="quick-icon" />
+      <text>记录故事</text>
+    </view>
+    <view class="quick-item" bindtap="goTimeline">
+      <image src="/assets/icons/timeline-active.png" class="quick-icon" />
+      <text>我的时间线</text>
+    </view>
+  </view>
+
+  <!-- 菜单列表 -->
+  <view class="menu-section">
+    <view class="menu-group">
+      <view class="menu-item" bindtap="handleMenu" data-action="my_stories">
+        <image src="/assets/icons/timeline.png" class="menu-icon" />
+        <text class="menu-text">我的故事</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-divider"></view>
+      <!-- 邀请码入口 -->
+      <view class="menu-item" bindtap="handleMenu" data-action="invite">
+        <image src="/assets/icons/info.png" class="menu-icon" />
+        <text class="menu-text">邀请码管理</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-divider"></view>
+      <view class="menu-item" bindtap="handleMenu" data-action="clear_cache">
+        <image src="/assets/icons/clean.png" class="menu-icon" />
+        <text class="menu-text">清除缓存</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="menu-group">
+      <view class="menu-item" bindtap="handleMenu" data-action="about">
+        <image src="/assets/icons/info.png" class="menu-icon" />
+        <text class="menu-text">关于 MyStory</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-divider"></view>
+      <view class="menu-item" bindtap="handleMenu" data-action="feedback">
+        <image src="/assets/icons/feedback.png" class="menu-icon" />
+        <text class="menu-text">意见反馈</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="menu-group">
+      <view class="menu-item logout-item" bindtap="handleMenu" data-action="logout">
+        <image src="/assets/icons/logout.png" class="menu-icon" />
+        <text class="menu-text logout-text">退出登录</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 邀请码弹窗 -->
+  <view wx:if="{{showInviteModal}}" class="modal-mask" bindtap="closeInviteModal">
+    <view class="invite-modal" catchtap="noop">
+      <view class="invite-modal-header">
+        <text class="invite-modal-title">邀请码管理</text>
+        <text class="invite-modal-close" bindtap="closeInviteModal">×</text>
+      </view>
+
+      <!-- 生成新邀请码 -->
+      <button class="gen-invite-btn" bindtap="generateInvite" loading="{{genLoading}}">
+        生成新邀请码
+      </button>
+
+      <!-- 邀请码列表 -->
+      <view class="invite-list">
+        <block wx:if="{{inviteCodes.length === 0}}">
+          <text class="invite-empty">还没有邀请码，点击上方按钮生成</text>
+        </block>
+        <block wx:else>
+          <view wx:for="{{inviteCodes}}" wx:key="code" class="invite-item {{item.is_used ? 'used' : 'unused'}}">
+            <view class="invite-item-left">
+              <text class="invite-code-text">{{item.code}}</text>
+              <text class="invite-code-status">{{item.is_used ? '已使用' : '未使用'}}</text>
+            </view>
+            <view class="invite-item-right" wx:if="{{!item.is_used}}">
+              <text class="copy-btn" bindtap="copyCode" data-code="{{item.code}}">复制</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部版本 -->
+  <view class="footer">
+    <text class="footer-text">MyStory v1.0 · 记录美好瞬间</text>
+  </view>
+</view>
+

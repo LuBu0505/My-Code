@@ -1,0 +1,242 @@
+<!-- pages/create/create.wxml -->
+<view class="page-container">
+
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="onBack">
+      <image src="/assets/icons/back.png" class="nav-icon" />
+    </view>
+    <text class="nav-title">记录故事</text>
+    <button class="nav-submit-btn {{loading ? 'disabled' : ''}}" bindtap="submitStory" disabled="{{loading || uploading}}">
+      {{loading ? '保存中...' : '保存'}}
+    </button>
+  </view>
+
+  <scroll-view scroll-y class="form-scroll">
+
+    <!-- 媒体区域 -->
+    <view class="section media-section">
+      <view class="section-label">照片 / 视频</view>
+      <view class="media-grid">
+        <view
+          wx:for="{{mediaList}}"
+          wx:key="tempPath"
+          class="media-item"
+          bindtap="previewMedia"
+          data-index="{{index}}"
+        >
+          <image
+            wx:if="{{item.fileType === 'photo'}}"
+            src="{{item.tempPath}}"
+            mode="aspectFill"
+            class="media-thumb"
+          />
+          <view wx:else class="media-video-thumb">
+            <image src="{{item.thumbTempFilePath || item.tempPath}}" mode="aspectFill" class="media-thumb" />
+            <view class="video-play-icon">▶</view>
+          </view>
+          <view class="media-type-badge {{item.fileType === 'video' ? 'video' : 'photo'}}">
+            {{item.fileType === 'video' ? '视频' : '照片'}}
+          </view>
+          <view class="media-delete" catchtap="removeMedia" data-index="{{index}}">✕</view>
+        </view>
+
+        <view class="media-add-btn" bindtap="chooseMedia" wx:if="{{mediaList.length < 9}}">
+          <text class="media-add-icon">＋</text>
+          <text class="media-add-text">添加</text>
+        </view>
+      </view>
+
+      <view class="upload-progress-bar" wx:if="{{uploading}}">
+        <view class="progress-inner" style="width: {{uploadProgress}}%"></view>
+        <text class="progress-text">上传中 {{uploadProgress}}%</text>
+      </view>
+    </view>
+
+    <!-- 标题 -->
+    <view class="section">
+      <view class="section-label">标题（选填）</view>
+      <input
+        class="form-input"
+        placeholder="给这个故事起个名字..."
+        placeholder-class="input-placeholder"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        maxlength="50"
+      />
+    </view>
+
+    <!-- 描述/正文 — 支持纯文本 / 富文本切换 -->
+    <view class="section">
+      <view class="section-label-row">
+        <text class="section-label">内容描述</text>
+        <view class="editor-mode-switch">
+          <view
+            class="mode-btn {{editorMode === 'plain' ? 'active' : ''}}"
+            bindtap="{{editorMode === 'rich' ? 'switchToPlain' : ''}}"
+          >纯文本</view>
+          <view
+            class="mode-btn {{editorMode === 'rich' ? 'active' : ''}}"
+            bindtap="{{editorMode === 'plain' ? 'switchToRich' : ''}}"
+          >富文本</view>
+        </view>
+      </view>
+
+      <!-- 纯文本模式 -->
+      <block wx:if="{{editorMode === 'plain'}}">
+        <textarea
+          class="form-textarea"
+          placeholder="记录下这个美好瞬间的故事..."
+          placeholder-class="input-placeholder"
+          value="{{description}}"
+          bindinput="onDescInput"
+          maxlength="2000"
+          auto-height
+          show-confirm-bar="{{false}}"
+        />
+        <view class="char-count">{{description.length || 0}} / 2000</view>
+      </block>
+
+      <!-- 富文本模式 -->
+      <block wx:else>
+        <!-- 工具栏 -->
+        <view class="editor-toolbar">
+          <view class="toolbar-btn {{formats.bold ? 'active' : ''}}" bindtap="formatBold">
+            <text class="toolbar-icon bold-icon">B</text>
+          </view>
+          <view class="toolbar-btn {{formats.italic ? 'active' : ''}}" bindtap="formatItalic">
+            <text class="toolbar-icon italic-icon">I</text>
+          </view>
+          <view class="toolbar-btn {{formats.underline ? 'active' : ''}}" bindtap="formatUnderline">
+            <text class="toolbar-icon underline-icon">U</text>
+          </view>
+          <view class="toolbar-divider"></view>
+          <view class="toolbar-btn" bindtap="formatHeader" data-value="h1">
+            <text class="toolbar-icon">H1</text>
+          </view>
+          <view class="toolbar-btn" bindtap="formatHeader" data-value="h2">
+            <text class="toolbar-icon">H2</text>
+          </view>
+          <view class="toolbar-divider"></view>
+          <view class="toolbar-btn" bindtap="formatAlign" data-value="left">
+            <text class="toolbar-icon">≡</text>
+          </view>
+          <view class="toolbar-btn" bindtap="formatAlign" data-value="center">
+            <text class="toolbar-icon">≡</text>
+          </view>
+          <view class="toolbar-divider"></view>
+          <view class="toolbar-btn" bindtap="insertEditorImage">
+            <text class="toolbar-icon">🖼</text>
+          </view>
+          <view class="toolbar-btn" bindtap="insertDivider">
+            <text class="toolbar-icon">—</text>
+          </view>
+        </view>
+
+        <!-- 编辑器 -->
+        <editor
+          id="editor"
+          class="rich-editor"
+          placeholder="记录下这个美好瞬间的故事..."
+          show-img-size
+          show-img-toolbar
+          show-img-resize
+          bindinput="onEditorInput"
+          bindstatuschange="onEditorStatusChange"
+          bindready="onEditorReady"
+        />
+      </block>
+    </view>
+
+    <!-- 分类 -->
+    <view class="section">
+      <view class="section-label">故事分类</view>
+      <view class="category-chips">
+        <view
+          wx:for="{{categories}}"
+          wx:key="key"
+          class="category-chip {{item.key === category ? 'active' : ''}}"
+          bindtap="onCategoryTap"
+          data-key="{{item.key}}"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 时间 -->
+    <view class="section">
+      <view class="section-label">发生时间</view>
+      <view class="time-row">
+        <picker mode="date" value="{{datePickerValue}}" bindchange="onDateChange" class="picker-item">
+          <view class="picker-display">
+            <image src="/assets/icons/calendar.png" class="field-icon" />
+            <text>{{displayDate || '选择日期'}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+        <picker mode="time" value="{{timePickerValue}}" bindchange="onTimeChange" class="picker-item">
+          <view class="picker-display">
+            <image src="/assets/icons/clock.png" class="field-icon" />
+            <text>{{displayTime || '选择时间'}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 地点 -->
+    <view class="section">
+      <view class="section-label">发生地点</view>
+      <view class="location-field" bindtap="chooseLocation">
+        <image src="/assets/icons/map.png" class="field-icon" />
+        <view class="location-content">
+          <text wx:if="{{location_name}}" class="location-name">{{location_name}}</text>
+          <text wx:if="{{address}}" class="location-addr">{{address}}</text>
+          <text wx:if="{{!location_name}}" class="input-placeholder">点击选择地点（选填）</text>
+        </view>
+        <view wx:if="{{location_name}}" class="location-clear" catchtap="clearLocation">✕</view>
+        <text wx:else class="picker-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 标签 -->
+    <view class="section">
+      <view class="section-label">标签（选填）</view>
+      <view class="tags-wrap">
+        <view class="tag-item" wx:for="{{tags}}" wx:key="*this">
+          <text># {{item}}</text>
+          <text class="tag-remove" catchtap="removeTag" data-index="{{index}}"> ✕</text>
+        </view>
+        <view class="tag-input-row" wx:if="{{tags.length < 10}}">
+          <input
+            class="tag-input"
+            placeholder="输入标签"
+            placeholder-class="input-placeholder"
+            value="{{tagInput}}"
+            bindinput="onTagInput"
+            bindconfirm="addTag"
+            maxlength="20"
+          />
+          <view class="tag-add-btn" bindtap="addTag">添加</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="bottom-actions">
+      <view class="btn-cancel" bindtap="onBack">取消</view>
+      <view
+        class="btn-save {{(loading || uploading) ? 'disabled' : ''}}"
+        bindtap="submitStory"
+      >
+        <view wx:if="{{loading || uploading}}" class="btn-loading-wrap">
+          <view class="btn-spinner"></view>
+          <text>{{uploading ? '上传中...' : '保存中...'}}</text>
+        </view>
+        <text wx:else>保存故事</text>
+      </view>
+    </view>
+
+    <view style="height: 60rpx;"></view>
+  </scroll-view>
+
+</view>

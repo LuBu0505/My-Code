@@ -1,0 +1,75 @@
+<!-- pages/login/login.wxml -->
+<view class="login-container">
+  <!-- 顶部品牌区域 -->
+  <view class="brand-section">
+    <image class="logo" src="/assets/icons/logo.png" mode="aspectFit"></image>
+    <text class="app-name">MyStory</text>
+    <text class="app-slogan">记录美好瞬间 珍藏难忘记忆</text>
+  </view>
+  
+  <!-- 功能区域 -->
+  <view class="action-section">
+
+    <!-- 邀请码输入框（新用户模式时显示）-->
+    <view wx:if="{{showInviteInput}}" class="invite-box">
+      <text class="invite-label">邀请码</text>
+      <input
+        class="invite-input"
+        value="{{inviteCode}}"
+        bindinput="onInviteInput"
+        placeholder="请输入 8 位邀请码"
+        maxlength="8"
+        placeholder-class="invite-placeholder"
+      />
+      <text class="invite-hint">首次注册需要邀请码，已有账号无需填写</text>
+    </view>
+
+    <!-- 微信登录按钮 -->
+    <button 
+      class="login-btn wx-login" 
+      loading="{{loading}}" 
+      bindtap="handleWxLogin"
+    >
+      <image class="btn-icon" src="/assets/icons/wechat.png"></image>
+      <text>微信一键登录</text>
+    </button>
+
+    <!-- 切换新用户/老用户模式 -->
+    <view class="toggle-row">
+      <text class="toggle-text" bindtap="toggleInviteInput">
+        {{showInviteInput ? '已有账号，无需邀请码' : '首次注册？输入邀请码'}}
+      </text>
+    </view>
+    
+    <!-- 分割线 -->
+    <view class="divider">
+      <view class="divider-line"></view>
+      <text class="divider-text">或</text>
+      <view class="divider-line"></view>
+    </view>
+    
+    <!-- 开发者测试登录 -->
+    <button 
+      class="login-btn test-login" 
+      loading="{{loading}}" 
+      bindtap="handleTestLogin"
+    >
+      <image class="btn-icon" src="/assets/icons/test.png"></image>
+      <text>开发者测试登录</text>
+    </button>
+    
+    <!-- 用户协议 -->
+    <view class="privacy-section">
+      <text class="privacy-text" bindtap="viewPrivacyPolicy">
+        登录即代表您已阅读并同意
+        <text class="privacy-link">《用户协议》</text>
+      </text>
+    </view>
+  </view>
+  
+  <!-- 底部说明 -->
+  <view class="footer">
+    <text class="footer-text">© 2026 MyStory 美好记忆保存箱</text>
+  </view>
+</view>
+

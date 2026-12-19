@@ -1,0 +1,55 @@
+# ============================================================
+# MyStory .gitignore
+# 原则：源码与配置模板入库；密钥、运行数据、依赖与构建产物不入库
+# ============================================================
+
+# ---------- 通用 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.backup
+.vscode/
+.idea/
+*.swp
+
+# ---------- 环境变量与密钥 ----------
+# 注意：.env.example 需要入库，不要被忽略
+.env
+.env.local
+.env.*.local
+backend/.env
+*.pem
+*.key
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---------- 后端运行时数据（含用户数据、上传文件与缩略图） ----------
+backend/data/
+backend/uploads/
+backend/*.db
+backend/*.sqlite3
+
+# ---------- Node / Web 前端 ----------
+node_modules/
+webapp/dist/
+webapp/dist-ssr/
+webapp/.vite/
+*.tsbuildinfo
+
+# ---------- 微信小程序本地配置 ----------
+miniprogram/project.private.config.json
+miniprogram/miniprogram_npm/
+
+# ---------- 本地备份与工具产物 ----------
+backup data/
+.workbuddy/

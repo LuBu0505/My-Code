@@ -1,0 +1,178 @@
+/* pages/profile/profile.wxss */
+page { background: #F3F4F6; }
+.page-container { min-height: 100vh; }
+
+/* ── 头部 ── */
+.header-section {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  padding: 60rpx 32rpx 40rpx;
+  position: relative;
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  margin-bottom: 40rpx;
+}
+.avatar {
+  width: 120rpx; height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255,255,255,0.6);
+}
+.user-info-area { flex: 1; }
+.nickname-row { display: flex; align-items: center; gap: 12rpx; }
+.nickname { font-size: 36rpx; font-weight: 700; color: #fff; }
+.edit-nickname-icon { width: 32rpx; height: 32rpx; opacity: 0.8; }
+.user-id { font-size: 22rpx; color: rgba(255,255,255,0.65); margin-top: 6rpx; display: block; }
+
+/* 昵称编辑 */
+.nickname-edit { }
+.nickname-input {
+  font-size: 32rpx; color: #fff;
+  border-bottom: 2rpx solid rgba(255,255,255,0.5);
+  padding: 8rpx 0;
+  width: 100%;
+}
+.nickname-edit-btns { display: flex; gap: 20rpx; margin-top: 12rpx; }
+.cancel-btn, .save-btn {
+  font-size: 26rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 20rpx;
+}
+.cancel-btn { color: rgba(255,255,255,0.7); border: 1rpx solid rgba(255,255,255,0.4); }
+.save-btn { background: #fff; color: #4F46E5; }
+
+/* ── 统计 ── */
+.stats-row {
+  display: flex;
+  background: rgba(255,255,255,0.15);
+  border-radius: 20rpx;
+  padding: 24rpx 0;
+}
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.stat-num { font-size: 44rpx; font-weight: 800; color: #fff; line-height: 1.2; }
+.stat-label { font-size: 22rpx; color: rgba(255,255,255,0.75); }
+.stat-divider { width: 1rpx; background: rgba(255,255,255,0.3); margin: 8rpx 0; }
+
+/* ── 快速入口 ── */
+.quick-actions {
+  display: flex;
+  gap: 16rpx;
+  margin: 24rpx 24rpx 0;
+}
+.quick-item {
+  flex: 1;
+  background: #fff;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28rpx 0;
+  gap: 12rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+  font-size: 26rpx;
+  color: #374151;
+}
+.quick-icon { width: 52rpx; height: 52rpx; }
+
+/* ── 菜单 ── */
+.menu-section { padding: 24rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.menu-group {
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 28rpx;
+  gap: 20rpx;
+}
+.menu-icon { width: 44rpx; height: 44rpx; }
+.menu-text { flex: 1; font-size: 30rpx; color: #374151; }
+.menu-arrow { font-size: 32rpx; color: #C4C9D4; }
+.menu-divider { height: 1rpx; background: #F3F4F6; margin: 0 28rpx; }
+.logout-item { }
+.logout-text { color: #EF4444; }
+
+/* ── 底部 ── */
+.footer {
+  text-align: center;
+  padding: 40rpx 0 60rpx;
+}
+.footer-text { font-size: 22rpx; color: #C4C9D4; }
+
+/* ── 邀请码弹窗 ── */
+.modal-mask {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+}
+.invite-modal {
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 32rpx 32rpx 60rpx;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.invite-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+.invite-modal-title { font-size: 34rpx; font-weight: 700; color: #111; }
+.invite-modal-close { font-size: 48rpx; color: #9CA3AF; line-height: 1; }
+
+.gen-invite-btn {
+  width: 100%;
+  background: #4F46E5;
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 16rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin-bottom: 24rpx;
+  border: none;
+}
+.gen-invite-btn::after { border: none; }
+
+.invite-list { display: flex; flex-direction: column; gap: 16rpx; }
+.invite-empty { font-size: 26rpx; color: #9CA3AF; text-align: center; padding: 32rpx 0; display: block; }
+
+.invite-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #E5E7EB;
+}
+.invite-item.unused { border-color: #C7D2FE; background: #EEF2FF; }
+.invite-item.used { background: #F9FAFB; opacity: 0.6; }
+
+.invite-item-left { display: flex; flex-direction: column; gap: 6rpx; }
+.invite-code-text { font-size: 36rpx; font-weight: 700; letter-spacing: 6rpx; color: #1F2937; font-family: monospace; }
+.invite-code-status { font-size: 22rpx; color: #6B7280; }
+.invite-item.unused .invite-code-status { color: #4F46E5; }
+
+.copy-btn {
+  font-size: 26rpx;
+  color: #4F46E5;
+  border: 2rpx solid #4F46E5;
+  border-radius: 12rpx;
+  padding: 10rpx 28rpx;
+}
+

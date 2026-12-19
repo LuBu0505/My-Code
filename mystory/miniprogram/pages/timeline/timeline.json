@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "时间线",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "navigationBarBackgroundColor": "#4F46E5",
+  "navigationBarTextStyle": "white"
+}

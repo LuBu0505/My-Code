@@ -1,0 +1,222 @@
+<!-- pages/detail/detail.wxml -->
+<view class="page-container">
+
+  <!-- 加载中 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 故事内容 -->
+  <block wx:elif="{{story}}">
+
+  <!-- 媒体区域：宫格 + 视频内嵌播放 -->
+  <view class="media-section" wx:if="{{story.media_files && story.media_files.length > 0}}">
+
+    <!-- 内嵌视频播放器（点击视频格子后出现） -->
+    <view class="inline-video-wrap" wx:if="{{playingVideoUrl}}">
+      <video
+        id="detailVideo"
+        src="{{playingVideoUrl}}"
+        class="inline-video"
+        controls
+        autoplay
+        object-fit="contain"
+        bindended="onVideoEnded"
+      />
+      <view class="close-video-btn" bindtap="closeVideo">✕</view>
+    </view>
+
+    <!-- 宫格容器 -->
+    <view class="detail-grid-wrap" wx:else>
+      <!-- 1张：大图/大视频 -->
+      <view class="detail-single" wx:if="{{story.media_files.length === 1}}">
+        <image
+          wx:if="{{story.media_files[0].file_type === 'photo'}}"
+          src="{{mediaBaseUrl}}{{story.media_files[0].file_url}}"
+          mode="aspectFill"
+          class="detail-single-img"
+          bindtap="onDetailMediaTap"
+          data-index="0"
+        />
+        <view wx:else class="detail-single-video" bindtap="onDetailMediaTap" data-index="0">
+          <image
+            src="{{mediaBaseUrl}}{{story.media_files[0].thumbnail_url || story.media_files[0].file_url}}"
+            mode="aspectFill"
+            class="detail-single-img"
+          />
+          <view class="detail-play-btn">▶</view>
+        </view>
+      </view>
+
+      <!-- 2张 -->
+      <view class="detail-grid-2col" wx:elif="{{story.media_files.length === 2}}">
+        <view
+          class="detail-cell"
+          wx:for="{{story.media_files}}"
+          wx:key="id"
+          bindtap="onDetailMediaTap"
+          data-index="{{index}}"
+        >
+          <image src="{{mediaBaseUrl}}{{item.thumbnail_url || item.file_url}}" mode="aspectFill" class="detail-cell-img" />
+          <view class="detail-cell-play" wx:if="{{item.file_type === 'video'}}">▶</view>
+          <view class="detail-cell-badge {{item.file_type}}">{{item.file_type === 'video' ? '视频' : ''}}</view>
+        </view>
+      </view>
+
+      <!-- 3张及以上：3列宫格 -->
+      <view class="detail-grid-3col" wx:else>
+        <block wx:for="{{mediaGrid}}" wx:key="index">
+          <!-- +N 更多格 -->
+          <view
+            wx:if="{{item.isMore}}"
+            class="detail-cell detail-more-cell"
+            bindtap="viewAllMedia"
+          >
+            <image src="{{mediaBaseUrl}}{{item.thumbnail_url || item.file_url}}" mode="aspectFill" class="detail-cell-img detail-img-dim" />
+            <view class="detail-more-mask">
+              <text class="detail-more-text">+{{item.moreCount}}</text>
+              <text class="detail-more-sub">查看全部</text>
+            </view>
+          </view>
+          <!-- 普通格 -->
+          <view
+            wx:else
+            class="detail-cell"
+            bindtap="onDetailMediaTap"
+            data-index="{{item.origIndex}}"
+          >
+            <image src="{{mediaBaseUrl}}{{item.thumbnail_url || item.file_url}}" mode="aspectFill" class="detail-cell-img" lazy-load />
+            <view class="detail-cell-play" wx:if="{{item.file_type === 'video'}}">▶</view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 媒体数量角标 -->
+      <view class="media-total-badge">{{story.media_files.length}} 张/段</view>
+    </view>
+  </view>
+
+    <!-- 无媒体时的头图占位 -->
+    <view class="no-media-header" wx:else>
+      <view class="header-gradient"></view>
+    </view>
+
+    <!-- 操作栏 -->
+    <view class="action-bar">
+      <view class="action-btn" bindtap="startEdit" wx:if="{{!editing}}">
+        <image src="/assets/icons/edit.png" class="action-icon" />
+        <text>编辑</text>
+      </view>
+      <view class="action-btn delete" bindtap="confirmDelete">
+        <image src="/assets/icons/delete.png" class="action-icon" />
+        <text>删除</text>
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="content-scroll">
+
+      <!-- 标题与时间 -->
+      <view class="content-card">
+        <!-- 编辑模式 -->
+        <block wx:if="{{editing}}">
+          <view class="edit-section">
+            <input
+              class="edit-title-input"
+              placeholder="故事标题（选填）"
+              value="{{editTitle}}"
+              bindinput="onEditTitleInput"
+              maxlength="50"
+            />
+            <textarea
+              class="edit-desc-input"
+              placeholder="内容描述..."
+              value="{{editDesc}}"
+              bindinput="onEditDescInput"
+              maxlength="2000"
+              auto-height
+            />
+            <view class="edit-actions">
+              <button class="edit-cancel-btn" bindtap="cancelEdit">取消</button>
+              <button class="edit-save-btn" bindtap="saveEdit">保存</button>
+            </view>
+          </view>
+        </block>
+
+        <!-- 展示模式 -->
+        <block wx:else>
+          <!-- 分类标签 -->
+          <view class="category-badge" wx:if="{{story.category}}">
+            <text>{{story.category}}</text>
+          </view>
+          <text class="story-title" wx:if="{{story.title}}">{{story.title}}</text>
+          <view class="time-info">
+            <image src="/assets/icons/clock.png" class="info-icon" />
+            <text class="time-text">{{story.happened_at}}</text>
+          </view>
+
+          <!-- 富文本内容（优先展示） -->
+          <block wx:if="{{story.rich_content}}">
+            <view class="rich-content-wrap">
+              <editor
+                id="detailEditor"
+                class="detail-rich-editor"
+                read-only
+              />
+            </view>
+          </block>
+          <!-- 纯文本描述 -->
+          <block wx:else>
+            <text class="story-desc" wx:if="{{story.description}}">{{story.description}}</text>
+            <text class="story-desc empty" wx:elif="{{!story.title}}">这条故事没有文字描述~</text>
+          </block>
+        </block>
+      </view>
+
+      <!-- 地点信息 -->
+      <view class="content-card location-card" wx:if="{{story.location_name || story.address}}" bindtap="openMap">
+        <image src="/assets/icons/map.png" class="info-icon" />
+        <view class="location-text">
+          <text class="location-name" wx:if="{{story.location_name}}">{{story.location_name}}</text>
+          <text class="location-addr" wx:if="{{story.address}}">{{story.address}}</text>
+        </view>
+        <text class="map-link">查看地图 ›</text>
+      </view>
+
+      <!-- 标签 -->
+      <view class="content-card tags-card" wx:if="{{story.tags && story.tags.length > 0}}">
+        <view class="tags-wrap">
+          <view class="tag-item" wx:for="{{story.tags}}" wx:key="*this">
+            # {{item}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 作者信息 -->
+      <view class="content-card author-card" wx:if="{{story.author_nickname}}">
+        <view class="author-info">
+          <image
+            class="author-avatar"
+            src="{{story.author_avatar || '/assets/icons/default-avatar.png'}}"
+            mode="aspectFill"
+          />
+          <view class="author-detail">
+            <text class="author-name">{{story.author_nickname}}</text>
+            <text class="create-time">创建于 {{story.created_at}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部安全区 -->
+      <view style="height: 60rpx;"></view>
+    </scroll-view>
+
+  </block>
+
+  <!-- 加载失败 -->
+  <view class="error-container" wx:elif="{{!loading && !story}}">
+    <text class="error-text">故事不存在或已被删除</text>
+    <button class="back-btn" bindtap="navigateBack">返回</button>
+  </view>
+
+</view>

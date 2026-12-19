@@ -1,0 +1,278 @@
+/* pages/timeline/timeline.wxss */
+page { background: #F3F4F6; }
+.page-container { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── 统计栏 ── */
+.stats-bar {
+  display: flex;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  padding: 24rpx 0 32rpx;
+}
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.stat-num { font-size: 44rpx; font-weight: 800; color: #fff; line-height: 1.2; }
+.stat-label { font-size: 22rpx; color: rgba(255,255,255,0.75); }
+.stat-divider { width: 1rpx; background: rgba(255,255,255,0.3); margin: 8rpx 0; }
+
+/* ── 分类 Tab ── */
+.category-tabs {
+  background: #fff;
+  border-bottom: 1rpx solid #F0F0F0;
+  white-space: nowrap;
+}
+.category-tabs-inner {
+  display: flex;
+  padding: 0 16rpx;
+  gap: 0;
+}
+.category-tab {
+  flex-shrink: 0;
+  padding: 22rpx 28rpx;
+  font-size: 28rpx;
+  color: #6B7280;
+  position: relative;
+  transition: color 0.2s;
+}
+.category-tab.active {
+  color: #4F46E5;
+  font-weight: 700;
+}
+.category-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background: #4F46E5;
+  border-radius: 2rpx;
+}
+
+/* ── 筛选栏 ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+.filter-picker { }
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: #F3F4F6;
+  color: #6B7280;
+  font-size: 26rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 32rpx;
+}
+.filter-btn.active {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+.filter-arrow { font-size: 20rpx; }
+.filter-clear {
+  font-size: 24rpx;
+  color: #EF4444;
+  background: #FEF2F2;
+  padding: 10rpx 20rpx;
+  border-radius: 32rpx;
+  margin-left: auto;
+}
+
+/* ── 时间线滚动区 ── */
+.timeline-scroll { flex: 1; padding: 20rpx 24rpx; }
+
+/* ── 空状态 ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx;
+  gap: 16rpx;
+}
+.empty-icon { font-size: 80rpx; }
+.empty-title { font-size: 32rpx; font-weight: 600; color: #374151; }
+.empty-desc { font-size: 26rpx; color: #9CA3AF; text-align: center; line-height: 1.6; }
+.empty-create-btn {
+  margin-top: 16rpx;
+  background: #4F46E5;
+  color: #fff;
+  font-size: 28rpx;
+  padding: 20rpx 60rpx;
+  border-radius: 48rpx;
+  border: none;
+}
+
+/* ── 日期分组 ── */
+.date-group { margin-bottom: 32rpx; }
+
+.date-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 0 4rpx;
+}
+.date-dot {
+  width: 20rpx; height: 20rpx;
+  border-radius: 50%;
+  background: #4F46E5;
+  box-shadow: 0 0 0 4rpx #EEF2FF;
+  flex-shrink: 0;
+}
+.date-content { flex: 1; }
+.date-display { font-size: 30rpx; font-weight: 700; color: #111; display: block; }
+.date-full { font-size: 22rpx; color: #9CA3AF; }
+.date-add-hint {
+  width: 48rpx; height: 48rpx;
+  border-radius: 50%;
+  background: #EEF2FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.date-add-icon { font-size: 30rpx; color: #4F46E5; }
+
+/* ── 故事卡片 ── */
+.stories-in-group {
+  padding-left: 36rpx;
+  border-left: 3rpx solid #E5E7EB;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.timeline-story-card {
+  position: relative;
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+}
+
+.story-content { padding: 20rpx 24rpx; }
+
+/* 故事卡片内分类标签 */
+.story-category-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  margin-bottom: 12rpx;
+}
+
+/* 媒体行 */
+.story-media-row {
+  display: flex;
+  gap: 6rpx;
+  margin-bottom: 16rpx;
+  position: relative;
+}
+.story-media-thumb {
+  width: 140rpx; height: 140rpx;
+  border-radius: 10rpx;
+  flex-shrink: 0;
+}
+.story-media-thumb.single {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 12rpx;
+}
+.media-more-hint {
+  width: 140rpx; height: 140rpx;
+  border-radius: 10rpx;
+  background: rgba(0,0,0,0.4);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 故事文字 */
+.story-title {
+  font-size: 30rpx; font-weight: 700;
+  color: #111; display: block;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-desc {
+  font-size: 26rpx; color: #6B7280;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-bottom: 12rpx;
+}
+
+/* meta */
+.story-meta { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 8rpx; }
+.meta-item { display: flex; align-items: center; gap: 6rpx; }
+.meta-icon { width: 24rpx; height: 24rpx; }
+.meta-text { font-size: 22rpx; color: #9CA3AF; }
+.location-text { max-width: 240rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 标签 */
+.story-tags { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.story-tag {
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+}
+.rich-preview {
+  color: #818CF8;
+  font-style: italic;
+}
+
+/* ── 加载 ── */
+.load-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 32rpx;
+  color: #9CA3AF;
+  font-size: 26rpx;
+}
+.loading-bar {
+  width: 80rpx; height: 6rpx;
+  background: linear-gradient(90deg, #4F46E5, #7C3AED);
+  border-radius: 3rpx;
+  animation: slide 1s ease-in-out infinite;
+}
+@keyframes slide { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.no-more { color: #D1D5DB; }
+
+/* ── FAB ── */
+.fab-btn {
+  position: fixed;
+  bottom: 140rpx;
+  right: 40rpx;
+  width: 100rpx; height: 100rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(79,70,229,0.45);
+  z-index: 99;
+}
+.fab-icon { font-size: 52rpx; color: #fff; line-height: 1; }

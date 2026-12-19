@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "故事展示",
+  "navigationBarBackgroundColor": "#7C3AED",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#F9FAFB",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

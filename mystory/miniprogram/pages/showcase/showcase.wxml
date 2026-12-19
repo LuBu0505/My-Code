@@ -1,0 +1,254 @@
+<!-- 故事展示页面 -->
+<view class="page-container">
+  <!-- 顶部标题区域 -->
+  <view class="header">
+    <view class="header-content">
+      <text class="title">故事时光机</text>
+      <text class="subtitle">沉浸式回忆体验</text>
+    </view>
+    <view class="header-actions">
+      <button class="btn-share" hover-class="none">
+        <image src="/assets/icons/share.png" class="icon-share" />
+      </button>
+    </view>
+  </view>
+
+  <!-- 播放器区域 -->
+  <view class="player-section">
+    <!-- 媒体播放器 -->
+    <view class="media-player" wx:if="{{currentStory && currentStory.mediaFiles && currentStory.mediaFiles.length > 0}}">
+      <!-- 图片显示 -->
+      <image 
+        wx:if="{{currentMedia.type === 'photo'}}"
+        src="{{currentMedia.url}}" 
+        class="media-image"
+        mode="aspectFit"
+        bindtap="togglePlay"
+      />
+      
+      <!-- 视频播放器 -->
+      <video 
+        wx:if="{{currentMedia.type === 'video'}}"
+        src="{{currentMedia.url}}" 
+        class="media-video"
+        autoplay="{{isPlaying}}"
+        loop="{{false}}"
+        bindplay="onVideoPlay"
+        bindpause="onVideoPause"
+        bindended="onVideoEnded"
+      />
+      
+      <!-- 无媒体文件提示 -->
+      <view wx:else class="no-media">
+        <image src="/assets/icons/image.png" class="icon-no-media" />
+        <text class="no-media-text">此故事没有媒体文件</text>
+      </view>
+    </view>
+
+    <!-- 滚动字幕 -->
+    <view class="subtitle-container" wx:if="{{showSubtitles && currentStory.description}}">
+      <scroll-view 
+        class="subtitle-scroll" 
+        scroll-x="{{true}}"
+        scroll-with-animation="{{true}}"
+        enable-flex="{{true}}"
+      >
+        <text class="subtitle-text">{{currentStory.description}}</text>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 控制面板 -->
+  <view class="control-panel">
+    <!-- 播放控制 -->
+    <view class="playback-controls">
+      <button class="control-btn" bindtap="prevStory" disabled="{{currentIndex === 0}}">
+        <image src="/assets/icons/skip-back.png" class="control-icon" />
+      </button>
+      
+      <button class="control-btn play-btn" bindtap="togglePlay">
+        <image 
+          src="{{isPlaying ? '/assets/icons/pause.png' : '/assets/icons/play.png'}}" 
+          class="play-icon" 
+        />
+      </button>
+      
+      <button class="control-btn" bindtap="nextStory" disabled="{{currentIndex === stories.length - 1}}">
+        <image src="/assets/icons/skip-forward.png" class="control-icon" />
+      </button>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="progress-container">
+      <slider 
+        value="{{currentIndex}}" 
+        min="0" 
+        max="{{Math.max(0, stories.length - 1)}}" 
+        step="1"
+        activeColor="#7C3AED"
+        bindchange="onSliderChange"
+        show-value="{{false}}"
+      />
+      <view class="progress-info">
+        <text class="time-text">{{formatTime(currentTime)}}</text>
+        <text class="total-text">{{formatTime(totalDuration)}}</text>
+      </view>
+    </view>
+
+    <!-- 播放设置 -->
+    <view class="player-settings">
+      <button class="setting-btn" bindtap="toggleLoop" hover-class="none">
+        <image 
+          src="{{isLooping ? '/assets/icons/repeat-on.png' : '/assets/icons/repeat.png'}}" 
+          class="setting-icon" 
+        />
+        <text class="setting-label">{{isLooping ? '循环开启' : '循环'}}</text>
+      </button>
+      
+      <button class="setting-btn" bindtap="toggleSubtitles" hover-class="none">
+        <image 
+          src="{{showSubtitles ? '/assets/icons/subtitles-on.png' : '/assets/icons/subtitles.png'}}" 
+          class="setting-icon" 
+        />
+        <text class="setting-label">{{showSubtitles ? '字幕开启' : '字幕'}}</text>
+      </button>
+      
+      <button class="setting-btn" bindtap="openBgmPanel" hover-class="none">
+        <image src="/assets/icons/music.png" class="setting-icon" />
+        <text class="setting-label">背景音乐</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-section">
+    <view class="filter-header">
+      <text class="filter-title">筛选条件</text>
+      <button class="btn-apply" bindtap="applyFilters">应用筛选</button>
+    </view>
+
+    <!-- 时间范围选择 -->
+    <view class="filter-group">
+      <text class="filter-label">时间范围</text>
+      <scroll-view class="time-range-scroll" scroll-x="{{true}}">
+        <view class="time-range-list">
+          <button 
+            wx:for="{{timeRanges}}" 
+            wx:key="value"
+            class="time-range-btn {{currentTimeRange === item.value ? 'active' : ''}}"
+            bindtap="changeTimeRange"
+            data-value="{{item.value}}"
+          >
+            {{item.label}}
+          </button>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 分类筛选 -->
+    <view class="filter-group">
+      <text class="filter-label">分类</text>
+      <view class="category-list">
+        <button 
+          wx:for="{{categories}}" 
+          wx:key="value"
+          class="category-btn {{currentCategories.indexOf(item.value) !== -1 ? 'active' : ''}}"
+          bindtap="toggleCategory"
+          data-value="{{item.value}}"
+        >
+          {{item.label}}
+          <text class="category-count">({{item.count}})</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 故事列表缩略图 -->
+    <view class="stories-grid" wx:if="{{stories.length > 0}}">
+      <view 
+        wx:for="{{stories}}" 
+        wx:key="id"
+        class="story-thumb {{currentIndex === index ? 'active' : ''}}"
+        bindtap="selectStory"
+        data-index="{{index}}"
+      >
+        <!-- 缩略图 -->
+        <view class="thumb-image">
+          <image 
+            wx:if="{{item.mediaFiles && item.mediaFiles.length > 0}}"
+            src="{{item.mediaFiles[0].thumbnailUrl || item.mediaFiles[0].url}}" 
+            mode="aspectFill"
+          />
+          <view wx:else class="no-thumb">
+            <image src="/assets/icons/image.png" class="no-thumb-icon" />
+          </view>
+          
+          <!-- 视频标记 -->
+          <view 
+            wx:if="{{item.mediaFiles && item.hasVideo}}"
+            class="video-badge"
+          >
+            <image src="/assets/icons/video.png" class="video-icon" />
+          </view>
+        </view>
+
+        <!-- 故事信息 -->
+        <view class="thumb-info">
+          <text class="story-date">{{formatShortDate(item.happenedAt)}}</text>
+          <text class="story-title" wx:if="{{item.title}}">{{item.title}}</text>
+          <text class="story-category">{{item.category || '未分类'}}</text>
+        </view>
+
+        <!-- 播放指示器 -->
+        <view class="play-indicator" wx:if="{{currentIndex == index && isPlaying}}">
+          <view class="indicator-dot dot1"></view>
+          <view class="indicator-dot dot2"></view>
+          <view class="indicator-dot dot3"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{stories.length === 0}}">
+      <image src="/assets/icons/empty.png" class="empty-icon" />
+      <text class="empty-title">暂无故事</text>
+      <text class="empty-description">调整筛选条件或创建新故事</text>
+      <button class="btn-create" bindtap="goToCreate">创建第一个故事</button>
+    </view>
+  </view>
+
+  <!-- BGM选择面板（模态框） -->
+  <view class="bgm-panel" wx:if="{{showBgmPanel}}">
+    <view class="bgm-modal">
+      <view class="bgm-header">
+        <text class="bgm-title">背景音乐</text>
+        <button class="btn-close" bindtap="closeBgmPanel">
+          <image src="/assets/icons/close.png" class="close-icon" />
+        </button>
+      </view>
+
+      <scroll-view class="bgm-list" scroll-y="{{true}}">
+        <view class="bgm-item" wx:for="{{bgmList}}" wx:key="id">
+          <image src="/assets/icons/music.png" class="bgm-icon" />
+          <view class="bgm-info">
+            <text class="bgm-name">{{item.name}}</text>
+            <text class="bgm-duration">{{formatDuration(item.duration)}}</text>
+          </view>
+          <button 
+            class="bgm-select-btn {{currentBgmId === item.id ? 'selected' : ''}}"
+            bindtap="selectBgm"
+            data-id="{{item.id}}"
+          >
+            {{currentBgmId === item.id ? '已选择' : '选择'}}
+          </button>
+        </view>
+      </scroll-view>
+
+      <view class="bgm-upload">
+        <button class="btn-upload" bindtap="uploadBgm">
+          <image src="/assets/icons/upload.png" class="upload-icon" />
+          <text>上传音乐文件</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

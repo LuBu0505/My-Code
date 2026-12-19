@@ -1,0 +1,26 @@
+# ============================================================
+# MyStory 后端依赖
+# ============================================================
+
+# ── 核心框架（必需）────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+python-jose[cryptography]==3.3.0
+httpx==0.27.2
+python-dotenv==1.0.1
+aiofiles==24.1.0
+pydantic==2.9.2
+pydantic-settings==2.5.2
+Pillow==10.4.0
+
+# ── PostgreSQL 后端（STORAGE_BACKEND=postgresql 时需要）────
+# 若只使用 JSON 存储，可以注释掉以下几行
+# asyncpg 是纯 Python 异步驱动，无需安装 PostgreSQL 客户端也能编译
+# psycopg2-binary 已移除：Python 3.13 + Windows 下无预编译 wheel，且项目已用 asyncpg
+sqlalchemy==2.0.36
+asyncpg==0.30.0
+alembic==1.13.3
+
+# ── 生产部署（Azure App Service 等）───────────────────────
+gunicorn==23.0.0

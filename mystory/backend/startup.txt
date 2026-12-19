@@ -1,0 +1,1 @@
+gunicorn --chdir . --bind 0.0.0.0:%PORT% --workers %WEB_CONCURRENCY% --worker-class uvicorn.workers.UvicornWorker --timeout 120 app.main:app

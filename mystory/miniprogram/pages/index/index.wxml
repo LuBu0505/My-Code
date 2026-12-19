@@ -1,0 +1,172 @@
+<!-- pages/index/index.wxml -->
+<view class="page-container">
+
+  <!-- 顶部头部 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="greeting">Hi，{{userInfo.nickname || '朋友'}} 👋</text>
+      <text class="sub-greeting">记录今天的美好瞬间</text>
+    </view>
+    <image
+      class="avatar"
+      src="{{userInfo.avatar_url || '/assets/icons/default-avatar.png'}}"
+      mode="aspectFill"
+      bindtap="goProfile"
+    />
+  </view>
+
+  <!-- 快速操作 -->
+  <view class="quick-section">
+    <view
+      class="quick-item"
+      wx:for="{{quickActions}}"
+      wx:key="id"
+      bindtap="handleQuickAction"
+      data-id="{{item.id}}"
+    >
+      <view class="quick-icon-wrap" style="background: {{item.color}}20;">
+        <image src="{{item.icon}}" class="quick-icon" />
+      </view>
+      <text class="quick-title">{{item.title}}</text>
+    </view>
+    <!-- 占位，让 create 按钮更突出 -->
+    <view class="create-fab" bindtap="goCreate">
+      <text class="fab-plus">＋</text>
+      <text class="fab-text">记录</text>
+    </view>
+  </view>
+
+  <!-- 故事列表 -->
+  <view class="stories-section">
+    <view class="section-header">
+      <text class="section-title">最近故事</text>
+      <text class="section-more" bindtap="goTimeline">查看全部 ›</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && stories.length === 0}}">
+      <text class="empty-icon">📷</text>
+      <text class="empty-title">还没有故事</text>
+      <text class="empty-desc">点击「记录」按钮，记录你的第一个美好瞬间</text>
+      <button class="empty-create-btn" bindtap="goCreate">立即记录</button>
+    </view>
+
+    <!-- 故事卡片列表 -->
+    <view
+      class="story-card"
+      wx:for="{{stories}}"
+      wx:key="id"
+      wx:for-item="story"
+    >
+      <!-- 媒体宫格 -->
+      <view
+        class="card-grid-wrap"
+        wx:if="{{story.media_files && story.media_files.length > 0}}"
+        catchtap="onGridTap"
+        data-story-id="{{story.id}}"
+        data-media="{{story.media_files}}"
+      >
+        <!-- 1张：大图 -->
+        <view class="grid-single" wx:if="{{story.media_files.length === 1}}">
+          <image
+            src="{{apiBaseUrl}}{{story.media_files[0].thumbnail_url || story.media_files[0].file_url}}"
+            mode="aspectFill"
+            class="grid-img"
+            lazy-load
+            catchtap="onGridItemTap"
+            data-story-id="{{story.id}}"
+            data-index="0"
+            data-media="{{story.media_files}}"
+          />
+          <view class="grid-video-play" wx:if="{{story.media_files[0].file_type === 'video'}}">▶</view>
+        </view>
+
+        <!-- 2张：左右两列 -->
+        <view class="grid-2col" wx:elif="{{story.media_files.length === 2}}">
+          <view
+            class="grid-cell"
+            wx:for="{{story.media_files}}"
+            wx:key="id"
+            wx:for-item="mitem"
+            catchtap="onGridItemTap"
+            data-story-id="{{story.id}}"
+            data-index="{{index}}"
+            data-media="{{story.media_files}}"
+          >
+            <image src="{{apiBaseUrl}}{{mitem.thumbnail_url || mitem.file_url}}" mode="aspectFill" class="grid-img" lazy-load />
+            <view class="grid-video-play" wx:if="{{mitem.file_type === 'video'}}">▶</view>
+          </view>
+        </view>
+
+        <!-- 3张及以上：3列宫格，最多9个，超出显示+N -->
+        <view class="grid-3col" wx:else>
+          <block wx:for="{{story.mediaGrid}}" wx:key="index" wx:for-item="gitem">
+            <!-- 最后一格 & 有更多 -->
+            <view
+              wx:if="{{gitem.isMore}}"
+              class="grid-cell grid-more"
+              catchtap="onGridMoreTap"
+              data-id="{{story.id}}"
+            >
+              <image src="{{apiBaseUrl}}{{gitem.thumbnail_url || gitem.file_url}}" mode="aspectFill" class="grid-img grid-img-dim" lazy-load />
+              <view class="grid-more-mask">
+                <text class="grid-more-text">+{{gitem.moreCount}}</text>
+              </view>
+            </view>
+            <!-- 普通格 -->
+            <view
+              wx:else
+              class="grid-cell"
+              catchtap="onGridItemTap"
+              data-story-id="{{gitem.storyId}}"
+              data-index="{{gitem.origIndex}}"
+              data-media="{{gitem.allMedia}}"
+            >
+              <image src="{{apiBaseUrl}}{{gitem.thumbnail_url || gitem.file_url}}" mode="aspectFill" class="grid-img" lazy-load />
+              <view class="grid-video-play" wx:if="{{gitem.file_type === 'video'}}">▶</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 无媒体时的颜色占位 -->
+      <view class="card-no-media" wx:else>
+        <text class="card-no-media-icon">📝</text>
+      </view>
+
+      <!-- 卡片内容（点击跳详情） -->
+      <view class="card-body" bindtap="viewStoryDetail" data-id="{{story.id}}">
+        <text class="card-title" wx:if="{{story.title}}">{{story.title}}</text>
+        <text class="card-desc" wx:if="{{story.description}}">{{story.description}}</text>
+        <text class="card-desc empty-desc" wx:elif="{{!story.title}}">（无文字描述）</text>
+
+        <!-- 底部元信息 -->
+        <view class="card-meta">
+          <view class="meta-time">
+            <image src="/assets/icons/clock.png" class="meta-icon" />
+            <text>{{story.happened_at}}</text>
+          </view>
+          <view class="meta-location" wx:if="{{story.location_name}}">
+            <image src="/assets/icons/map.png" class="meta-icon" />
+            <text class="meta-location-text">{{story.location_name}}</text>
+          </view>
+        </view>
+
+        <!-- 标签 -->
+        <view class="card-tags" wx:if="{{story.tags && story.tags.length > 0}}">
+          <text class="card-tag" wx:for="{{story.tags}}" wx:key="*this" wx:for-item="tag"># {{tag}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{loading}}">
+      <view class="loading-dot"></view>
+      <text>加载中...</text>
+    </view>
+    <view class="load-more no-more" wx:elif="{{!hasMore && stories.length > 0}}">
+      <text>已显示全部故事</text>
+    </view>
+  </view>
+
+</view>
