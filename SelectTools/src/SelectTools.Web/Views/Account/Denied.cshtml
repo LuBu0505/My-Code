@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "无权访问";
+}
+
+<div class="panel panel-pad">
+    <div class="empty-state">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M4.93 4.93l14.14 14.14"></path>
+        </svg>
+        <h5>没有访问权限</h5>
+        <p>这个页面仅管理员可用，如需权限请联系系统管理员。</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">返回选购首页</a>
+    </div>
+</div>

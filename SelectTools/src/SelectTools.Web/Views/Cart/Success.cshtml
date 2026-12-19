@@ -1,0 +1,41 @@
+@model PurchaseOrder
+@{
+    ViewData["Title"] = "提交成功";
+}
+
+<div class="panel panel-pad" style="max-width:620px; margin:2rem auto;">
+    <div class="text-center">
+        <div style="width:56px; height:56px; border-radius:50%; background:#e1f5ee; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f6e56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+        </div>
+
+        <h1 class="h5 mb-2" style="font-weight:600;">采购单已提交</h1>
+        <p style="color:var(--ink-soft); font-size:.88rem;">已进入待审核状态，管理员审核后会更新状态。</p>
+
+        <div class="panel panel-pad my-4" style="background:#fafbfc;">
+            <div class="summary-line">
+                <span>采购单号</span>
+                <span style="font-weight:600; font-family:ui-monospace,monospace;">@Model.OrderNo</span>
+            </div>
+            <div class="summary-line">
+                <span>提交时间</span>
+                <span>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+            </div>
+            <div class="summary-line">
+                <span>玩具种类</span>
+                <span>@Model.Items.Count 种 / @Model.TotalQuantity 件</span>
+            </div>
+            <div class="summary-line">
+                <span>合计金额</span>
+                <span class="summary-total" style="font-size:1.15rem;">¥@Model.TotalAmount.ToString("0.00")</span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-center">
+            <a asp-controller="Orders" asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-primary">查看采购单</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">继续选购</a>
+        </div>
+    </div>
+</div>

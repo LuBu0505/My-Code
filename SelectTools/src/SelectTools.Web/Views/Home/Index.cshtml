@@ -1,0 +1,159 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "选购";
+    var hasKeyword = !string.IsNullOrWhiteSpace(Model.Keyword);
+}
+
+@Html.AntiForgeryToken()
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">选购益智玩具</h1>
+        <p class="page-sub">
+            @if (hasKeyword)
+            {
+                <span>「@Model.Keyword」匹配到 @Model.TotalToyCount 个玩具</span>
+            }
+            else
+            {
+                <span>共 @Model.TotalToyCount 个在架玩具，点击「＋」加入采购清单</span>
+            }
+        </p>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2" style="max-width:340px;">
+        <input type="text" name="keyword" value="@Model.Keyword" class="form-control form-control-sm"
+               placeholder="搜索玩具名称、品牌或简介" />
+        <button type="submit" class="btn btn-primary btn-sm px-3">搜索</button>
+        @if (hasKeyword)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">重置</a>
+        }
+    </form>
+</div>
+
+@if (Model.Groups.Count == 0)
+{
+    <div class="panel panel-pad">
+        <div class="empty-state">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <h5>@(hasKeyword ? "没有找到匹配的玩具" : "还没有上架的玩具")</h5>
+            <p>@(hasKeyword ? "换个关键字试试，或者查看全部玩具。" : "请先到玩具管理页添加玩具并上架。")</p>
+            @if (hasKeyword)
+            {
+                <a asp-action="Index" class="btn btn-primary">查看全部</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <!-- 左侧分类锚点导航（手机端横滑胶囊条） -->
+        <div class="col-12 col-lg-2">
+            <div class="cat-sidebar">
+                <div class="list-group list-group-flush cat-nav-mobile">
+                    @foreach (var g in Model.Groups)
+                    {
+                        <a href="#cat-@g.Category.Id" class="list-group-item list-group-item-action"
+                           data-cat-link="@g.Category.Id">
+                            <span class="d-flex align-items-center gap-2 text-truncate">
+                                <span class="cat-dot dot-@g.Category.ColorKey"></span>
+                                <span class="text-truncate">@g.Category.Name</span>
+                            </span>
+                            <span class="cat-count" style="font-size:.76rem; color:var(--ink-faint);">@g.Toys.Count</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧玩具区 -->
+        <div class="col-lg-10">
+            @foreach (var g in Model.Groups)
+            {
+                <section class="cat-section" id="cat-@g.Category.Id" data-cat-section="@g.Category.Id">
+                    <div class="cat-section-head">
+                        <span class="cat-dot dot-@g.Category.ColorKey"></span>
+                        <h2 class="cat-section-title">@g.Category.Name</h2>
+                        @if (!string.IsNullOrEmpty(g.Category.Description))
+                        {
+                            <p class="cat-section-desc">@g.Category.Description</p>
+                        }
+                        <span class="ms-auto" style="font-size:.8rem; color:var(--ink-faint);">@g.Toys.Count 款</span>
+                    </div>
+
+                    @if (g.Toys.Count == 0)
+                    {
+                        <p style="color:var(--ink-faint); font-size:.85rem;">该分类下还没有上架的玩具。</p>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var toy in g.Toys)
+                            {
+                                var qty = Model.CartQuantities.TryGetValue(toy.Id, out var q) ? q : 0;
+                                <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+                                    <div class="toy-card @(qty > 0 ? "in-cart" : "")" data-toy-card>
+                                        <div class="toy-thumb">
+                                            @if (!string.IsNullOrEmpty(toy.ImagePath))
+                                            {
+                                                <img src="@toy.ImagePath" alt="@toy.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <div class="toy-thumb-empty">
+                                                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                        <path d="M21 15l-5-5L5 21"></path>
+                                                    </svg>
+                                                    <span>暂无图片</span>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="toy-body">
+                                            <h3 class="toy-name">@toy.Name</h3>
+
+                                            <div class="toy-meta">
+                                                @if (!string.IsNullOrEmpty(toy.Brand))
+                                                {
+                                                    <span>@toy.Brand</span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(toy.AgeRange))
+                                                {
+                                                    <span>· @toy.AgeRange</span>
+                                                }
+                                            </div>
+
+                                            @if (!string.IsNullOrEmpty(toy.Description))
+                                            {
+                                                <p class="toy-desc">@toy.Description</p>
+                                            }
+
+                                            <div class="toy-foot">
+                                                <span class="toy-price"><small>¥</small>@toy.Price.ToString("0.00")</span>
+
+                                                <div class="stepper">
+                                                    <button type="button" class="step-btn" data-cart-action="decrease"
+                                                            data-toy-id="@toy.Id" title="减少" @(qty == 0 ? "disabled" : "")>−</button>
+                                                    <span class="step-qty @(qty == 0 ? "zero" : "")" data-qty>@qty</span>
+                                                    <button type="button" class="step-btn step-add" data-cart-action="add"
+                                                            data-toy-id="@toy.Id" title="加入采购清单">＋</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+}

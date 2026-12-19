@@ -1,0 +1,124 @@
+@model ToyFormViewModel
+@inject SelectTools.Web.Services.FileUploadService UploadService
+@{
+    var maxMB = UploadService.MaxSizeBytes / 1024 / 1024;
+}
+
+<form asp-action="@(Model.IsEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data" novalidate>
+    @Html.AntiForgeryToken()
+    @if (Model.IsEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+    <input type="hidden" asp-for="ImagePath" />
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3" style="font-size:.84rem; border-radius:10px;"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel panel-pad">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">玩具名称 <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="例如：大颗粒基础积木套装" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CategoryId" class="form-label">所属分类 <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" class="form-select">
+                            <option value="">请选择分类</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Price" class="form-label">单价（元） <span class="text-danger">*</span></label>
+                        <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" placeholder="0.00" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Brand" class="form-label">品牌</label>
+                        <input asp-for="Brand" class="form-control" placeholder="选填" />
+                        <span asp-validation-for="Brand" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="AgeRange" class="form-label">适用年龄</label>
+                        <input asp-for="AgeRange" class="form-control" placeholder="例如：3-6岁" />
+                        <span asp-validation-for="AgeRange" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">简介</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" maxlength="300"
+                              placeholder="简要说明玩具的玩法与教育价值"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                    <div class="form-text">最多 300 字，会显示在首页卡片上。</div>
+                </div>
+
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">上架销售（取消勾选则首页不展示）</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel panel-pad">
+                <label class="form-label">玩具图片</label>
+
+                <label for="imageFileInput" class="upload-drop d-block mb-2">
+                    <img id="imagePreview"
+                         src="@(Model.ImagePath ?? "")"
+                         class="upload-preview @(string.IsNullOrEmpty(Model.ImagePath) ? "d-none" : "")"
+                         alt="预览" />
+
+                    <div id="imagePlaceholder" class="@(string.IsNullOrEmpty(Model.ImagePath) ? "" : "d-none")"
+                         style="color:var(--ink-faint);">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <path d="M21 15l-5-5L5 21"></path>
+                        </svg>
+                        <div style="font-size:.85rem; margin-top:.5rem;">点击选择图片</div>
+                        <div style="font-size:.75rem; margin-top:.15rem;">
+                            支持 @UploadService.AllowedExtDisplay，不超过 @maxMB MB
+                        </div>
+                    </div>
+                </label>
+
+                <input asp-for="ImageFile" type="file" id="imageFileInput" class="form-control form-control-sm"
+                       accept=".jpg,.jpeg,.png,.webp" data-max-mb="@maxMB" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+
+                @if (Model.IsEdit && !string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <div class="form-check mt-2">
+                        <input asp-for="RemoveImage" id="removeImageFlag" class="form-check-input" type="checkbox" />
+                        <label asp-for="RemoveImage" class="form-check-label" style="font-size:.83rem;">
+                            移除现有图片（改用占位图）
+                        </label>
+                    </div>
+                }
+
+                <div class="form-text mt-2">不上传图片时，首页会显示统一占位图。</div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    @(Model.IsEdit ? "保存修改" : "确认添加")
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </div>
+    </div>
+</form>

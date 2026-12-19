@@ -1,0 +1,152 @@
+@model PurchaseOrder
+@{
+    ViewData["Title"] = "采购单详情";
+    var currentUser = ViewBag.CurrentUser as User;
+    var isAdmin = currentUser?.Role == UserRoles.Admin;
+    var nextSteps = isAdmin ? OrderStatus.AdminNextSteps(Model.Status) : Array.Empty<string>();
+    var canCancel = Model.Status == OrderStatus.Pending
+                    && (Model.UserId == currentUser?.Id || isAdmin);
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">
+            @Model.OrderNo
+            <span class="status-badge @OrderStatus.BadgeClass(Model.Status) ms-2">@Model.Status</span>
+        </h1>
+        <p class="page-sub">
+            @Model.UserName
+            @if (!string.IsNullOrEmpty(Model.Department))
+            {
+                <span>· @Model.Department</span>
+            }
+            · 提交于 @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-outline-secondary btn-sm">打印</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">返回列表</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel" style="overflow-x:auto;">
+            <table class="table table-clean">
+                <thead>
+                    <tr>
+                        <th style="width:52px;"></th>
+                        <th>玩具</th>
+                        <th>分类</th>
+                        <th class="text-end">单价</th>
+                        <th class="text-end">数量</th>
+                        <th class="text-end">小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="cart-thumb" style="width:40px; height:40px;">
+                                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                                    {
+                                        <img src="@item.ImagePath" alt="@item.Name" />
+                                    }
+                                    else
+                                    {
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c7cbd4" stroke-width="1.5">
+                                            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <path d="M21 15l-5-5L5 21"></path>
+                                        </svg>
+                                    }
+                                </div>
+                            </td>
+                            <td style="font-weight:500;">@item.Name</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.CategoryName))
+                                {
+                                    <span class="cat-tag cat-blue">@item.CategoryName</span>
+                                }
+                            </td>
+                            <td class="text-end">¥@item.Price.ToString("0.00")</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td class="text-end" style="font-weight:600;">¥@item.Subtotal.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr style="background:#fafbfc;">
+                        <td colspan="4" class="text-end" style="font-weight:500;">合计</td>
+                        <td class="text-end" style="font-weight:600;">@Model.TotalQuantity</td>
+                        <td class="text-end" style="font-weight:600; color:#dc2626; font-size:1rem;">
+                            ¥@Model.TotalAmount.ToString("0.00")
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Remark))
+        {
+            <div class="panel panel-pad mt-3">
+                <div style="font-size:.82rem; color:var(--ink-faint); margin-bottom:.35rem;">采购说明</div>
+                <div style="font-size:.9rem;">@Model.Remark</div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        @if (nextSteps.Length > 0 || canCancel)
+        {
+            <div class="panel panel-pad mb-3">
+                <h2 class="h6 mb-3" style="font-weight:600;">审核操作</h2>
+
+                @foreach (var step in nextSteps)
+                {
+                    <form asp-action="UpdateStatus" method="post" class="mb-2"
+                          data-confirm="确定将采购单变更为「@step」吗？">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@step" />
+                        <input type="text" name="remark" class="form-control form-control-sm mb-2"
+                               placeholder="审核备注（选填）" maxlength="200" />
+                        <button type="submit" class="btn btn-sm w-100 @(step == OrderStatus.Rejected ? "btn-outline-danger" : "btn-primary")">
+                            标记为@(step)
+                        </button>
+                    </form>
+                }
+
+                @if (canCancel)
+                {
+                    <form asp-action="Cancel" method="post" class="mt-2"
+                          data-confirm="撤销后采购单将不再流转，确定吗？">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">撤销采购单</button>
+                    </form>
+                }
+            </div>
+        }
+
+        <div class="panel panel-pad">
+            <h2 class="h6 mb-3" style="font-weight:600;">流转记录</h2>
+
+            @foreach (var log in Model.StatusLogs.OrderByDescending(l => l.CreatedAt))
+            {
+                <div class="d-flex gap-2 pb-3 mb-3" style="border-bottom:1px solid var(--line);">
+                    <span class="status-badge @OrderStatus.BadgeClass(log.Status)" style="height:fit-content;">@log.Status</span>
+                    <div style="font-size:.82rem;">
+                        <div style="color:var(--ink);">@log.OperatorName</div>
+                        <div style="color:var(--ink-faint);">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                        @if (!string.IsNullOrEmpty(log.Remark))
+                        {
+                            <div style="color:var(--ink-soft); margin-top:.2rem;">@log.Remark</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

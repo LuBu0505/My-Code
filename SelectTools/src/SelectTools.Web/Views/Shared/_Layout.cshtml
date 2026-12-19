@@ -1,0 +1,129 @@
+﻿@{
+    var currentUser = ViewBag.CurrentUser as User;
+    var cartCount = ViewBag.CartCount as int? ?? 0;
+    var isAdmin = currentUser?.Role == UserRoles.Admin;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string NavActive(string name) => controller.Equals(name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 益智玩具选购</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"></span>
+                    益智玩具选购
+                </a>
+
+                @if (currentUser != null)
+                {
+                    <div class="collapse navbar-collapse nav-links" id="mainNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link @NavActive("Home")" asp-controller="Home" asp-action="Index">选购</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @NavActive("Orders")" asp-controller="Orders" asp-action="Index">采购单</a>
+                            </li>
+                            @if (isAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @NavActive("Toys")" asp-controller="Toys" asp-action="Index">玩具管理</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @NavActive("Categories")" asp-controller="Categories" asp-action="Index">分类管理</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @NavActive("Users")" asp-controller="Users" asp-action="Index">用户管理</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="nav-actions">
+                        <a class="cart-entry @NavActive("Cart")" asp-controller="Cart" asp-action="Index" title="购物车">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            <span class="cart-label">购物车</span>
+                            <span class="cart-badge @(cartCount > 0 ? "" : "d-none")" id="cartBadge">@cartCount</span>
+                        </a>
+
+                        <div class="dropdown">
+                            <button class="btn user-chip dropdown-toggle" data-bs-toggle="dropdown">
+                                <span class="user-avatar">@(currentUser.DisplayName.Length > 0 ? currentUser.DisplayName[..1] : "?")</span>
+                                <span class="d-none d-md-inline">@currentUser.DisplayName</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li class="dropdown-header">
+                                    @currentUser.UserName · @UserRoles.Display(currentUser.Role)
+                                </li>
+                                @if (!string.IsNullOrEmpty(currentUser.Department))
+                                {
+                                    <li class="dropdown-header pt-0">@currentUser.Department</li>
+                                }
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 py-1">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">退出登录</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                            <span class="toggler-icon">☰</span>
+                            <span class="toggler-label">菜单</span>
+                        </button>
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="app-main">
+        <div class="container">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show app-alert" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show app-alert" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            益智玩具选购系统 · 数据存储于本地 JSON 文件
+        </div>
+    </footer>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,247 @@
+@model UserIndexViewModel
+@using SelectTools.Web.Models
+@{
+    ViewData["Title"] = "用户管理";
+    var currentUserId = ViewBag.CurrentUser?.Id as string;
+    var roles = new[] { UserRoles.Buyer, UserRoles.Admin };
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">用户管理</h1>
+        <p class="page-sub">共 @Model.Users.Count 个账号 · 管理员可审核采购单并查看全部订单，采购员仅能查看自己的订单</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel panel-pad">
+            <h2 class="h6 mb-3" style="font-weight:600;">新增用户</h2>
+
+            <form asp-action="Create" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3" style="font-size:.83rem; border-radius:10px;"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">登录名 / 工号 <span class="text-danger">*</span></label>
+                    <input asp-for="Form.UserName" class="form-control" placeholder="字母数字，2-20 位" maxlength="20" />
+                    <span asp-validation-for="Form.UserName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">初始密码 <span class="text-danger">*</span></label>
+                    <input asp-for="Form.Password" type="password" class="form-control" placeholder="6-32 位" />
+                    <span asp-validation-for="Form.Password" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                    <input asp-for="Form.DisplayName" class="form-control" placeholder="显示名称" maxlength="20" />
+                    <span asp-validation-for="Form.DisplayName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">部门</label>
+                    <input asp-for="Form.Department" class="form-control" placeholder="选填" maxlength="30" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">联系电话</label>
+                    <input asp-for="Form.Phone" class="form-control" placeholder="选填" maxlength="20" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">角色 <span class="text-danger">*</span></label>
+                    <div class="d-flex gap-2">
+                        @foreach (var r in roles)
+                        {
+                            <label class="d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                                <input type="radio" asp-for="Form.Role" value="@r" class="form-check-input mt-0" />
+                                <span>@UserRoles.Display(r)</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">添加用户</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.Users.Count == 0)
+        {
+            <div class="panel panel-pad">
+                <div class="empty-state">
+                    <h5>还没有用户</h5>
+                    <p>先在左侧创建管理员或采购员账号。</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="panel" style="overflow-x:auto;">
+                <table class="table table-clean">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>登录名</th>
+                            <th>角色</th>
+                            <th>部门 / 电话</th>
+                            <th class="text-end">订单数</th>
+                            <th class="text-center" style="width:96px;">快捷登录</th>
+                            <th class="text-end" style="width:210px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.Users)
+                        {
+                            var isSelf = u.Id == currentUserId;
+                            var isAdmin = u.Role == UserRoles.Admin;
+                            var orderCount = Model.OrderCountMap.TryGetValue(u.Id, out var n) ? n : 0;
+                            <tr class="@(isSelf ? "row-self" : "")">
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="user-avatar" style="width:24px;height:24px;font-size:.72rem;">@(u.DisplayName.Length > 0 ? u.DisplayName[..1] : "?")</span>
+                                        <span>@u.DisplayName</span>
+                                        @if (isSelf)
+                                        {
+                                            <span class="badge bg-light text-secondary" style="font-size:.66rem;">我</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td style="color:var(--ink-soft);">@u.UserName</td>
+                                <td>
+                                    <span class="role-badge @(isAdmin ? "role-admin" : "role-buyer")">@UserRoles.Display(u.Role)</span>
+                                    @if (!u.IsActive)
+                                    {
+                                        <span class="role-badge role-disabled">已停用</span>
+                                    }
+                                </td>
+                                <td style="color:var(--ink-soft); font-size:.8rem; line-height:1.5;">
+                                    @(string.IsNullOrEmpty(u.Department) ? "—" : u.Department)
+                                    <br />
+                                    @(string.IsNullOrEmpty(u.Phone) ? "—" : u.Phone)
+                                </td>
+                                <td class="text-end">@orderCount</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1"
+                                            data-bs-toggle="modal" data-bs-target="#qr-@u.Id"
+                                            title="生成快捷登录二维码">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                            <path d="M14 14h3v3M21 14v7M14 21h3M21 21h0"></path>
+                                        </svg>
+                                        二维码
+                                    </button>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#resetPwd-@u.Id">重置密码</button>
+
+                                        <form asp-action="Toggle" method="post" class="d-inline"
+                                              data-confirm="确定@(u.IsActive ? "停用" : "启用")用户「@u.DisplayName」吗？">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    @(isSelf ? "disabled title=不能操作当前登录账号" : "")>@(u.IsActive ? "停用" : "启用")</button>
+                                        </form>
+
+                                        <form asp-action="ChangeRole" method="post" class="d-inline"
+                                              data-confirm="确定将「@u.DisplayName」调整为@(isAdmin ? UserRoles.Display(UserRoles.Buyer) : UserRoles.Display(UserRoles.Admin))吗？">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <input type="hidden" name="role" value="@(isAdmin ? UserRoles.Buyer : UserRoles.Admin)" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary"
+                                                    @(isSelf && isAdmin ? "disabled title=不能撤销自己的管理员角色" : "")>@(isAdmin ? "改为采购员" : "改为管理员")</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@* 重置密码弹窗 *@
+@foreach (var u in Model.Users)
+{
+    <div class="modal fade" id="resetPwd-@u.Id" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:var(--radius); border:none;">
+                <form asp-action="ResetPassword" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@u.Id" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" style="font-size:1rem; font-weight:600;">重置密码 · @u.DisplayName</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <label class="form-label">新密码（至少 6 位）</label>
+                        <input name="newPassword" type="password" class="form-control" minlength="6" placeholder="请输入新密码" required />
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm">确认重置</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@* 快捷登录二维码弹窗 *@
+@foreach (var u in Model.Users)
+{
+    var qrUrl = Model.QrUrlMap.TryGetValue(u.Id, out var q) ? q : "";
+    <div class="modal fade" id="qr-@u.Id" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:var(--radius); border:none;">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-size:1rem; font-weight:600;">快捷登录二维码 · @u.DisplayName</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-center">
+                    <div class="qr-box">
+                        <img src="/Users/QrCode?id=@u.Id" alt="快捷登录二维码" style="width:220px; height:220px;" />
+                    </div>
+
+                    <p class="text-secondary mt-3 mb-2" style="font-size:.8rem;">
+                        扫码将以「@u.DisplayName」身份直接进入采购页，默认有效期 30 天。
+                    </p>
+
+                    <div class="input-group input-group-sm mb-2">
+                        <input id="qrurl-@u.Id" class="form-control" type="text" readonly value="@qrUrl" />
+                        <button class="btn btn-outline-secondary" type="button"
+                                onclick="copyQrUrl('qrurl-@u.Id', this)">复制</button>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-center mt-3">
+                        <a class="btn btn-outline-primary btn-sm" href="/Users/QrCode?id=@u.Id" download>下载二维码</a>
+                        <form asp-action="RotateQr" method="post" class="d-inline"
+                              data-confirm="确定重新生成「@u.DisplayName」的登录二维码吗？旧二维码将立即失效。">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">重新生成（作废旧码）</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

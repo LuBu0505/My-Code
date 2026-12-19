@@ -1,0 +1,21 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "提示";
+    var code = (int)(ViewBag.Code ?? 0);
+    var message = (string)(ViewBag.Message ?? "请求未能正常完成。");
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">@code</h1>
+        <p class="page-sub">@message</p>
+    </div>
+</div>
+
+<div class="panel panel-pad text-center">
+    <div class="empty-state">
+        <h5>@message</h5>
+        <p>如果问题持续出现，请联系系统管理员。</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">返回选购首页</a>
+    </div>
+</div>

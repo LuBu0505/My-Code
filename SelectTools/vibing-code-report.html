@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SelectTools · Vibing Code 开发历程报告</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --line: #e6e8ef;
+    --brand: #4f46e5;
+    --brand-soft: #eef0fe;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --bug: #dc2626;
+    --code-bg: #f3f4f8;
+    --shadow: 0 8px 24px rgba(31,36,48,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117;
+      --card: #171a23;
+      --ink: #e8eaf0;
+      --muted: #9aa3b2;
+      --line: #262b38;
+      --brand: #818cf8;
+      --brand-soft: #1d2233;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bug: #f87171;
+      --code-bg: #1c2029;
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  header.hero {
+    background: linear-gradient(135deg, var(--brand) 0%, #7c3aed 100%);
+    color: #fff; border-radius: 18px; padding: 38px 34px;
+    box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: .5px; }
+  header.hero p { margin: 0; opacity: .92; font-size: 15px; }
+  .hero-tags { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-tags span {
+    background: rgba(255,255,255,.18); padding: 5px 12px; border-radius: 999px;
+    font-size: 12.5px; backdrop-filter: blur(4px);
+  }
+
+  .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 30px; }
+  .metric { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 16px; text-align: center; box-shadow: var(--shadow); }
+  .metric .num { font-size: 26px; font-weight: 800; color: var(--brand); }
+  .metric .lab { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  h2.section { font-size: 20px; margin: 36px 0 14px; padding-left: 12px;
+               border-left: 4px solid var(--brand); }
+  .lead { color: var(--muted); font-size: 14.5px; margin: -6px 0 18px; }
+
+  /* timeline */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content:""; position:absolute; left: 9px; top: 6px; bottom: 6px;
+                      width: 2px; background: var(--line); }
+  .step { position: relative; margin-bottom: 22px; }
+  .step::before {
+    content:""; position:absolute; left: -23px; top: 6px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft);
+  }
+  .step.fix::before { background: var(--bug); box-shadow: 0 0 0 4px #fde8e8; }
+  .step.feat::before { background: var(--ok); box-shadow: 0 0 0 4px #e3f6ea; }
+  .step.hard::before { background: var(--warn); box-shadow: 0 0 0 4px #fcf0db; }
+  @media (prefers-color-scheme: dark) {
+    .step.fix::before { box-shadow: 0 0 0 4px #3a1d1d; }
+    .step.feat::before { box-shadow: 0 0 0 4px #14331f; }
+    .step.hard::before { box-shadow: 0 0 0 4px #3a2c14; }
+  }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 18px 20px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 6px; font-size: 16.5px; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px;
+           border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .b-build { background: var(--brand-soft); color: var(--brand); }
+  .b-fix { background: #fde8e8; color: var(--bug); }
+  .b-feat { background: #e3f6ea; color: var(--ok); }
+  .b-hard { background: #fcf0db; color: var(--warn); }
+  @media (prefers-color-scheme: dark) {
+    .b-fix { background:#3a1d1d; color: var(--bug); }
+    .b-feat { background:#14331f; color: var(--ok); }
+    .b-hard { background:#3a2c14; color: var(--warn); }
+    .b-build { background: var(--brand-soft); color: var(--brand); }
+  }
+  .card p { margin: 8px 0; font-size: 14.5px; }
+  .card ul { margin: 8px 0; padding-left: 20px; font-size: 14.5px; }
+  .card code, code.inline { background: var(--code-bg); padding: 2px 6px; border-radius: 6px;
+            font-size: 13px; font-family: "SF Mono", Consolas, monospace; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
+        font-family: "SF Mono", Consolas, monospace; }
+
+  .verdict { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .dot { width:10px; height:10px; border-radius:50%; }
+  .dot.g { background: var(--ok); } .dot.r { background: var(--bug); }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width: 700px){ .grid2 { grid-template-columns:1fr; } .metrics{ grid-template-columns:repeat(2,1fr);} }
+
+  .note { background: var(--brand-soft); border-radius: 12px; padding: 14px 18px;
+          font-size: 14px; margin: 16px 0; }
+  footer { text-align:center; color: var(--muted); font-size: 12.5px; margin-top: 40px; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>SelectTools · Vibing Code 开发历程报告</h1>
+    <p>一个益智玩具选购网站，从需求文档到上线自测，全程 AI 驱动的「对话式编码」实录。</p>
+    <div class="hero-tags">
+      <span>ASP.NET Core MVC</span>
+      <span>.NET 8</span>
+      <span>JSON 文件存储</span>
+      <span>零数据库</span>
+      <span>Cookie 认证</span>
+      <span>QRCoder 二维码</span>
+      <span>移动端适配</span>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="metric"><div class="num">8</div><div class="lab">页面模块</div></div>
+    <div class="metric"><div class="num">3</div><div class="lab">Bug/加固项</div></div>
+    <div class="metric"><div class="num">13</div><div class="lab">种子玩具</div></div>
+    <div class="metric"><div class="num">0</div><div class="lab">构建警告/错误</div></div>
+  </div>
+
+  <h2 class="section">一句话总结</h2>
+  <p class="lead">用户只给了一份《需求与开发要素.md》，其余设计、编码、自测、修 Bug、加功能、做移动端，全部在对话中由 AI 闭环完成，并经过脚本化端到端自测验证。</p>
+  <div class="note">
+    <b>闭环节奏：</b> 需求 → 列开发要素（标记待确认点）→ 一次性编码 8 大页面 → 端到端自测 → 发现并修复审核按钮 Bug → 加固 JSON 原子写 → 新增二维码快捷登录 → 移动端 UI 优化。每一步都有可复现的自测手段（Python urllib + cookiejar 全流程跑通）。
+  </div>
+
+  <h2 class="section">开发时间线</h2>
+  <div class="timeline">
+
+    <div class="step">
+      <div class="card">
+        <h3>① 需求梳理与开发要素 <span class="badge b-build">PLAN</span></h3>
+        <p>以《需求与开发要素.md》为唯一事实源，先整理出「页面 / 服务 / 数据模型 / 权限 / 验证口径」清单，并主动标出需要二次确认的点（如角色权限边界、图片上传限制），避免盲写。</p>
+        <ul>
+          <li>确定 8 大页面：分类首页、购物车、结算/采购单、采购单审核、玩具管理、分类管理、用户管理、登录。</li>
+          <li>确定存储方案：纯 JSON 文件，无数据库（演示 + 零外部依赖）。</li>
+          <li>确定权限模型：管理员 / 采购员，基于 <code class="inline">AdminOnly</code> 授权策略。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step feat">
+      <div class="card">
+        <h3>② 一次性编码 + 端到端自测 <span class="badge b-feat">BUILD</span></h3>
+        <p>搭建 MVC 骨架：控制器 / 服务 / 模型 / Razor 视图 / Bootstrap 前端。实现 Cookie 认证、购物车、采购单状态流转与审计轨迹。</p>
+        <p>用 Python(urllib + cookiejar) 脚本跑通全流程并断言：</p>
+        <ul>
+          <li>未登录访问 <code class="inline">/</code> → 302 到登录页；</li>
+          <li><code class="inline">admin/admin123</code>、<code class="inline">buyer/123456</code> 登录成功；</li>
+          <li>首页平铺 13 个玩具，AJAX 步进器加购（合计 ¥1640）正常；</li>
+          <li>结算生成采购单 <code class="inline">PO202608070001</code>，状态 待审核 → 已通过，<code class="inline">StatusLogs</code> 持久化；</li>
+          <li>采购员越权访问管理页被重定向到「无权限」页。</li>
+        </ul>
+        <div class="verdict"><span class="dot g"></span> 全流程自测通过；修复了一个 400/404 二次抛 500 的友好页缺陷。</div>
+      </div>
+    </div>
+
+    <div class="step fix">
+      <div class="card">
+        <h3>③ 修复：采购单审核按钮显示 <code class="inline">@step</code> <span class="badge b-fix">BUG</span></h3>
+        <p><b>现象：</b>管理员在采购单详情页的「审核操作」区，状态按钮只显示字面量 <code class="inline">@step</code>，而不是「标记为已通过 / 已驳回」。</p>
+        <p><b>根因（Razor 经典坑）：</b><code class="inline">标记为@step</code> 中，<code class="inline">@</code> 紧跟在中文汉字（字母类字符）后，被 Razor 误判为邮箱地址 <code class="inline">为@step</code>，于是原样输出、不解析为代码。对照 <code class="inline">「@step」</code> 能正常解析，因为前面是中文标点。</p>
+        <p><b>修复：</b>改为显式表达式，强制代码切换：</p>
+        <pre>标记为@step   →   标记为@(step)</pre>
+        <p>附带修复一个 «友好状态码页» 指向不存在视图导致二次 500 的问题。</p>
+        <div class="verdict"><span class="dot g"></span> 修复后按钮文字正确；全页 <code class="inline">@step</code> 字面量计数 = 0。</div>
+      </div>
+    </div>
+
+    <div class="step hard">
+      <div class="card">
+        <h3>④ 加固：JSON 原子写偶发截断 <span class="badge b-hard">HARDEN</span></h3>
+        <p><b>问题：</b>种子启动时「写 .tmp → <code class="inline">File.Move</code> 覆盖」在实时防毒 / 沙箱文件系统下会被瞬时锁住，偶发 <code class="inline">UnauthorizedAccessException</code>，导致 13 个玩具只写入 9~10 个就崩溃。</p>
+        <p><b>加固：</b></p>
+        <ul>
+          <li><code class="inline">JsonRepository.Persist</code>：增加有限次重试（6 次，退避）+ 重试仍失败时回退到 <code class="inline">File.Copy</code> 覆盖；</li>
+          <li><code class="inline">SeedDataService.SeedToys</code>：由逐个 <code class="inline">Add</code>（13 次写盘）改为一次性 <code class="inline">SaveAll</code>（1 次写盘），降低锁竞争。</li>
+        </ul>
+        <pre>for (int i=0;i&lt;6;i++){
+  try { File.Move(tmp, path, true); return; }
+  catch(IOException){ Thread.Sleep(50*(i+1)); }
+}
+File.Copy(tmp, path, true); // 最终回退</pre>
+        <div class="verdict"><span class="dot g"></span> 重启后稳定生成 5 分类 / 13 玩具 / 2 用户，日志无 retry/异常。</div>
+      </div>
+    </div>
+
+    <div class="step feat">
+      <div class="card">
+        <h3>⑤ 新功能：用户专属快捷登录二维码 <span class="badge b-feat">FEATURE</span></h3>
+        <p><b>需求：</b>管理员在用户管理页为每个用户生成专属二维码，扫码直接进入采购页并自动登录。</p>
+        <p><b>设计（安全优先）：</b>二维码承载的是<strong>签名短期令牌</strong>，不是明文密码。</p>
+        <pre>令牌 = Base64Url(payload) + "." + Base64Url(HMAC-SHA256(payload))
+payload = 登录名 | 过期Unix秒
+HMAC 密钥 = 服务器密钥(QuickLogin:Secret) + 用户专属 LoginSecret</pre>
+        <ul>
+          <li><code class="inline">Account.QuickLogin</code>：校验签名+有效期 → 签发 Cookie → 跳转采购页；</li>
+          <li><code class="inline">Users.RotateQr</code>：重生成 <code class="inline">LoginSecret</code>，旧令牌立即作废；</li>
+          <li>二维码图用 QRCoder <code class="inline">PngByteQRCode</code> 纯托管输出 PNG（无 System.Drawing）；</li>
+          <li>默认有效期 30 天；新增 <code class="inline">QuickLoginOptions</code> / <code class="inline">QuickLoginService</code>。</li>
+        </ul>
+        <p><b>踩坑：</b>令牌签名是 Base64Url（含 <code class="inline">-</code> / <code class="inline">_</code>），若用 <code class="inline">Convert.FromBase64String</code> 解码比对会抛 <code class="inline">FormatException</code>。改为<strong>直接比对 Base64Url 字符串</strong>。</p>
+        <div class="verdict"><span class="dot g"></span> admin 码→admin、buyer 码→buyer，均成功签发；作废后旧码失效。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="card">
+        <h3>⑥ 移动端 UI 优化 <span class="badge b-build">UI</span></h3>
+        <p><b>需求：</b>手机屏幕上要把购物车等目录完整显示。</p>
+        <p><b>根因：</b>分类侧栏用 <code class="inline">d-none d-lg-block</code> 在手机上被整体隐藏；购物车入口原本塞在折叠菜单里且只是图标无文字。</p>
+        <p><b>改动：</b></p>
+        <ul>
+          <li><code class="inline">_Layout.cshtml</code>：购物车移出折叠菜单，手机端常驻为带文字的胶囊；新增 <code class="inline">.nav-actions</code> / <code class="inline">.cart-label</code>；</li>
+          <li><code class="inline">Home/Index.cshtml</code>：分类侧栏改为 <code class="inline">cat-nav-mobile</code> 可横滑胶囊条；</li>
+          <li><code class="inline">site.css</code>：<code class="inline">@media (max-width:991px)</code> 适配 + 桌面端 <code class="inline">@media (min-width:992px)</code> 保护原布局。</li>
+        </ul>
+        <div class="verdict"><span class="dot g"></span> 构建 0 警告 0 错误；抓取首页确认购物车胶囊、分类横滑条、汉堡菜单均渲染。</div>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section">技术坑位速查表</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Razor 邮箱误判</h3>
+      <p>中文/字母后接 <code class="inline">@xxx</code> 会被当邮箱。一律用 <code class="inline">@(expr)</code> 显式表达式。</p>
+    </div>
+    <div class="card">
+      <h3>Base64Url 陷阱</h3>
+      <p>令牌含 <code class="inline">-</code>/<code class="inline">_</code>，别用 <code class="inline">FromBase64String</code> 解码，直接字符串比对签名。</p>
+    </div>
+    <div class="card">
+      <h3>JSON 写竞争</h3>
+      <p>先写 .tmp 再 Move；加重试 + Copy 回退，应对防毒/沙箱瞬时锁。</p>
+    </div>
+    <div class="card">
+      <h3>二维码无 GDI</h3>
+      <p>用 QRCoder <code class="inline">PngByteQRCode</code> 纯托管出 PNG，避开 System.Drawing。</p>
+    </div>
+  </div>
+
+  <h2 class="section">自测手段</h2>
+  <div class="card">
+    <p>全部以 <strong>Python（urllib + cookiejar）</strong> 脚本化端到端验证，不依赖人工点界面：</p>
+    <ul>
+      <li>登录 → 加购 → 结算 → 采购单详情，断言关键文案与状态码；</li>
+      <li>二维码：请求 <code class="inline">/Users/QrCode?id=</code> 校验 PNG magic；用返回的链接直接访问 <code class="inline">/Account/QuickLogin</code> 断言登录身份；作废后断言重定向回登录页；</li>
+      <li>移动端：抓取首页 HTML，正则断言 <code class="inline">nav-actions</code>、<code class="inline">购物车</code>、<code class="inline">cat-nav-mobile</code>、分类锚点、汉堡等节点存在。</li>
+    </ul>
+    <p style="color:var(--muted);font-size:13px">注：本环境对删除做了 safe-delete 拦截（<code class="inline">rm</code> / <code class="inline">os.remove</code> 均被拦截 fail-closed），测试产物改用「覆写」重置 JSON、用 <code class="inline">os.rename</code> 移入 <code class="inline">_e2e_archive/</code> 隔离，不真正删除。</p>
+  </div>
+
+  <h2 class="section">交付成果</h2>
+  <div class="card">
+    <ul>
+      <li><b>可运行站点</b>：<code class="inline">src/SelectTools.Web</code>，<code class="inline">dotnet run --urls http://localhost:5062</code> 即起。</li>
+      <li><b>README.md</b>：项目说明、结构、运行、安全设计、开发历程索引。</li>
+      <li><b>本 HTML 报告</b>：Vibing Code 全过程实录。</li>
+      <li><b>默认账户</b>：admin/admin123（管理员）、buyer/123456（采购员）。</li>
+    </ul>
+  </div>
+
+  <footer>
+    SelectTools · 益智玩具选购网站 — Vibing Code 开发历程报告 · 生成于 2026-08-07<br/>
+    由 AI 在对话中完成需求梳理、编码、自测、修 Bug、加功能与移动端适配。
+  </footer>
+
+</div>
+</body>
+</html>

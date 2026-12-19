@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SelectTools.Web/SelectTools.Web.csproj" />
+  </Folder>
+</Solution>

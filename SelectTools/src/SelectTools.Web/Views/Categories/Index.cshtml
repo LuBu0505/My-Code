@@ -1,0 +1,176 @@
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "分类管理";
+    var colors = SelectTools.Web.Controllers.CategoriesController.ColorKeys;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">分类管理</h1>
+        <p class="page-sub">共 @Model.Categories.Count 个分类，排序值越小在首页越靠前</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel panel-pad">
+            <h2 class="h6 mb-3" style="font-weight:600;">新增分类</h2>
+
+            <form asp-action="Create" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3" style="font-size:.83rem; border-radius:10px;"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">分类名称 <span class="text-danger">*</span></label>
+                    <input name="Name" value="@Model.Form.Name" class="form-control" placeholder="例如：拼装积木" maxlength="20" />
+                    <span asp-validation-for="Form.Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">排序权重</label>
+                    <input name="Sort" value="@Model.Form.Sort" type="number" min="0" max="9999" class="form-control" />
+                    <div class="form-text">数值越小越靠前，建议按 10 递增。</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">标签配色</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var color in colors)
+                        {
+                            <label class="d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                                <input type="radio" name="ColorKey" value="@color"
+                                       checked="@(Model.Form.ColorKey == color)" class="form-check-input mt-0" />
+                                <span class="cat-tag cat-@color">示例</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">备注</label>
+                    <input name="Description" value="@Model.Form.Description" class="form-control"
+                           placeholder="选填，会显示在首页分类标题旁" maxlength="100" />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">添加分类</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="panel panel-pad">
+                <div class="empty-state">
+                    <h5>还没有分类</h5>
+                    <p>先在左侧创建第一个分类，然后才能添加玩具。</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="panel" style="overflow-x:auto;">
+                <table class="table table-clean">
+                    <thead>
+                        <tr>
+                            <th style="width:70px;">排序</th>
+                            <th>分类名称</th>
+                            <th>备注</th>
+                            <th class="text-end">玩具数</th>
+                            <th class="text-end" style="width:150px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Categories)
+                        {
+                            var count = Model.ToyCountMap.TryGetValue(c.Id, out var n) ? n : 0;
+                            <tr>
+                                <td style="color:var(--ink-faint); font-size:.85rem;">@c.Sort</td>
+                                <td><span class="cat-tag cat-@c.ColorKey">@c.Name</span></td>
+                                <td style="font-size:.83rem; color:var(--ink-soft);">
+                                    @(string.IsNullOrEmpty(c.Description) ? "—" : c.Description)
+                                </td>
+                                <td class="text-end">@count</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#editCat-@c.Id">编辑</button>
+
+                                        <form asp-action="Delete" method="post" class="d-inline"
+                                              data-confirm="确定删除分类「@c.Name」吗？">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@c.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    @(count > 0 ? "disabled title=该分类下还有玩具，不能删除" : "")>删除</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@* 编辑分类弹窗 *@
+@foreach (var c in Model.Categories)
+{
+    <div class="modal fade" id="editCat-@c.Id" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:var(--radius); border:none;">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@c.Id" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" style="font-size:1rem; font-weight:600;">编辑分类</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">分类名称</label>
+                            <input name="name" value="@c.Name" class="form-control" maxlength="20" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">排序权重</label>
+                            <input name="sort" value="@c.Sort" type="number" min="0" max="9999" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">标签配色</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var color in colors)
+                                {
+                                    <label class="d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                                        <input type="radio" name="colorKey" value="@color"
+                                               checked="@(c.ColorKey == color)" class="form-check-input mt-0" />
+                                        <span class="cat-tag cat-@color">示例</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label">备注</label>
+                            <input name="description" value="@c.Description" class="form-control" maxlength="100" />
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

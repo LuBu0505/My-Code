@@ -1,0 +1,18 @@
+@model ToyFormViewModel
+@{
+    ViewData["Title"] = "添加玩具";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">添加玩具</h1>
+        <p class="page-sub">填写基本信息并上传图片，保存后即可在首页选购</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">返回列表</a>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

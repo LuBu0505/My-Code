@@ -1,0 +1,120 @@
+@model OrderIndexViewModel
+@{
+    ViewData["Title"] = "采购单";
+    var currentUser = ViewBag.CurrentUser as User;
+    var isAdmin = currentUser?.Role == UserRoles.Admin;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">采购单</h1>
+        <p class="page-sub">
+            @(isAdmin ? "查看并审核全部采购单" : "查看你提交的采购单")
+            · 共 @Model.TotalCount 张 / @Model.TotalQuantity 件 / ¥@Model.TotalAmount.ToString("0.00")
+        </p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">去选购</a>
+</div>
+
+<div class="panel panel-pad mb-3">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">关键字</label>
+            <input type="text" name="keyword" value="@Model.Keyword" class="form-control form-control-sm"
+                   placeholder="单号 / 下单人 / 玩具名" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">状态</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">全部状态</option>
+                @foreach (var s in OrderStatus.All)
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">起始日期</label>
+            <input type="date" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">截止日期</label>
+            <input type="date" name="to" value="@(Model.To?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm px-3">筛选</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">重置</a>
+        </div>
+    </form>
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="panel panel-pad">
+        <div class="empty-state">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6M9 15h6M9 11h6"></path>
+            </svg>
+            <h5>还没有采购单</h5>
+            <p>去首页挑选玩具并提交后，采购单会出现在这里。</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">去选购</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="panel" style="overflow-x:auto;">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th>采购单号</th>
+                    @if (isAdmin)
+                    {
+                        <th>下单人</th>
+                    }
+                    <th>玩具明细</th>
+                    <th class="text-end">件数</th>
+                    <th class="text-end">金额</th>
+                    <th>状态</th>
+                    <th>提交时间</th>
+                    <th class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr>
+                        <td style="font-family:ui-monospace,monospace; font-size:.82rem;">@order.OrderNo</td>
+                        @if (isAdmin)
+                        {
+                            <td>
+                                @order.UserName
+                                @if (!string.IsNullOrEmpty(order.Department))
+                                {
+                                    <div style="font-size:.75rem; color:var(--ink-faint);">@order.Department</div>
+                                }
+                            </td>
+                        }
+                        <td style="max-width:280px;">
+                            <div class="text-truncate" style="font-size:.85rem;">
+                                @string.Join("、", order.Items.Take(3).Select(i => i.Name))
+                                @if (order.Items.Count > 3)
+                                {
+                                    <span style="color:var(--ink-faint);"> 等 @order.Items.Count 种</span>
+                                }
+                            </div>
+                        </td>
+                        <td class="text-end">@order.TotalQuantity</td>
+                        <td class="text-end" style="font-weight:600; color:#dc2626;">¥@order.TotalAmount.ToString("0.00")</td>
+                        <td><span class="status-badge @OrderStatus.BadgeClass(order.Status)">@order.Status</span></td>
+                        <td style="font-size:.82rem; color:var(--ink-soft);">@order.CreatedAt.ToString("MM-dd HH:mm")</td>
+                        <td class="text-end">
+                            <a asp-action="Detail" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">详情</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

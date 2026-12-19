@@ -1,0 +1,18 @@
+@model ToyFormViewModel
+@{
+    ViewData["Title"] = "编辑玩具";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">编辑玩具</h1>
+        <p class="page-sub">@Model.Name</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">返回列表</a>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,17 @@
+# ---- .NET 构建产物 ----
+bin/
+obj/
+publish/
+publish1/
+*.user
+*.suo
+.vs/
+
+# ---- 运行时数据（首次运行自动创建并种子，见 README）----
+data/
+
+# ---- 本地调试 / 内部文件 ----
+.workbuddy/
+_e2e_archive/
+_bug_cookies.txt
+*.log
