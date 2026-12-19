@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时光相册 - 家乡记忆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #D4A574;
+      --color-primary-dark: #B8956A;
+      --color-secondary: #B85C38;
+      --color-accent: #E07B4C;
+      --color-golden: #F4C89A;
+      
+      --color-bg: #FDF6EC;
+      --color-bg-secondary: #F7F0E8;
+      --color-card: #FFFFFF;
+      --color-card-hover: #FFFCF8;
+      --color-sand: #E8DFD5;
+      --color-warm-gray: #8B7E74;
+      --color-text: #3D3428;
+      --color-text-secondary: #6B5E52;
+      --color-text-muted: #9B8E82;
+      
+      --shadow-sm: 0 2px 8px rgba(61, 52, 40, 0.06);
+      --shadow-md: 0 4px 16px rgba(61, 52, 40, 0.08);
+      --shadow-lg: 0 8px 32px rgba(61, 52, 40, 0.12);
+      --shadow-glow: 0 0 30px rgba(212, 165, 116, 0.3);
+      
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      
+      --font-serif: 'Noto Serif SC', 'Playfair Display', Georgia, serif;
+      --font-sans: 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+    
+    [data-theme="dark"] {
+      --color-primary: #C9A96E;
+      --color-primary-dark: #B8956A;
+      --color-secondary: #D4815E;
+      --color-accent: #E07B4C;
+      --color-golden: #F4C89A;
+      
+      --color-bg: #1A1612;
+      --color-bg-secondary: #231E1A;
+      --color-card: #2D2622;
+      --color-card-hover: #352E28;
+      --color-sand: #3D342C;
+      --color-warm-gray: #8B7E74;
+      --color-text: #F5F0E8;
+      --color-text-secondary: #C9C0B4;
+      --color-text-muted: #8B7E74;
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 40px rgba(201, 169, 110, 0.25);
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--color-bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--color-primary); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-primary-dark); }
+    
+    /* Navigation */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      background: rgba(253, 246, 236, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 165, 116, 0.1);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+    
+    [data-theme="dark"] .navbar {
+      background: rgba(26, 22, 18, 0.85);
+      border-bottom-color: rgba(201, 169, 110, 0.1);
+    }
+    
+    .navbar.scrolled { box-shadow: var(--shadow-md); }
+    
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--color-text);
+    }
+    
+    .navbar-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    
+    .navbar-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--color-card);
+      border: 1px solid var(--color-sand);
+      border-radius: var(--radius-full);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .nav-btn:hover {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+      transform: translateY(-1px);
+    }
+    
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      color: white;
+      border: none;
+    }
+    
+    .nav-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .nav-btn .badge {
+      background: var(--color-accent);
+      color: white;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--color-card);
+      border: 1px solid var(--color-sand);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s ease;
+    }
+    
+    .theme-toggle:hover { background: var(--color-sand); }
+    
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 32px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 30% 20%, rgba(212, 165, 116, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(184, 92, 56, 0.1) 0%, transparent 50%);
+      z-index: -1;
+    }
+    
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-sand);
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s ease;
+    }
+    
+    .hero-badge svg { color: var(--color-accent); }
+    
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.6s ease 0.1s both;
+    }
+    
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .hero-location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s ease 0.2s both;
+    }
+    
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--color-text-muted);
+      max-width: 500px;
+      margin-bottom: 40px;
+      animation: fadeInUp 0.6s ease 0.3s both;
+    }
+    
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.6s ease 0.4s both;
+    }
+    
+    .hero-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-decoration: none;
+    }
+    
+    .hero-btn.primary {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      color: white;
+      border: none;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .hero-btn.primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+    
+    .hero-btn.secondary {
+      background: var(--color-card);
+      color: var(--color-text);
+      border: 2px solid var(--color-sand);
+    }
+    
+    .hero-btn.secondary:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+    
+    .hero-decoration {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 200px;
+      background: linear-gradient(to top, var(--color-bg), transparent);
+      pointer-events: none;
+    }
+    
+    /* Timeline Section */
+    .timeline-section {
+      padding: 80px 32px;
+      background: var(--color-bg-secondary);
+    }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    
+    .section-subtitle {
+      color: var(--color-text-muted);
+      font-size: 16px;
+    }
+    
+    .section-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 16px;
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-text-secondary);
+      font-size: 14px;
+    }
+    
+    .stat-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--color-primary);
+      font-size: 18px;
+    }
+    
+    /* Timeline Bar */
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 32px 0;
+      overflow-x: auto;
+      margin-bottom: 48px;
+    }
+    
+    .timeline-track {
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 0 40px;
+    }
+    
+    .timeline-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--color-sand);
+      transform: translateY(-50%);
+    }
+    
+    .timeline-year {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 0 32px;
+      transition: all 0.3s ease;
+    }
+    
+    .timeline-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-card);
+      border: 3px solid var(--color-sand);
+      transition: all 0.3s ease;
+      z-index: 1;
+    }
+    
+    .timeline-year:hover .timeline-dot,
+    .timeline-year.active .timeline-dot {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      transform: scale(1.3);
+      box-shadow: 0 0 20px rgba(212, 165, 116, 0.5);
+    }
+    
+    .timeline-year.active .timeline-dot { width: 28px; height: 28px; }
+    
+    .timeline-year-label {
+      position: absolute;
+      top: 100%;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      transition: all 0.3s ease;
+    }
+    
+    .timeline-year:hover .timeline-year-label,
+    .timeline-year.active .timeline-year-label {
+      color: var(--color-primary);
+      transform: scale(1.1);
+    }
+    
+    .timeline-year.has-photos .timeline-dot::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      border: 2px solid var(--color-card);
+    }
+    
+    /* Photo Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--color-card);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    
+    .photo-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+    
+    .photo-card-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      background: var(--color-sand);
+    }
+    
+    .photo-card:hover .photo-card-image { transform: scale(1.08); }
+    
+    .photo-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26, 22, 18, 0.8) 0%, rgba(26, 22, 18, 0) 50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .photo-card:hover .photo-card-overlay { opacity: 1; }
+    
+    .photo-card-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    
+    .photo-card:hover .photo-card-content {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    .photo-card-year {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-golden);
+      margin-bottom: 4px;
+    }
+    
+    .photo-card-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 4px;
+    }
+    
+    .photo-card-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+    
+    .photo-card-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .photo-card:hover .photo-card-actions { opacity: 1; }
+    
+    .photo-action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    
+    .photo-action-btn:hover { background: var(--color-accent); transform: scale(1.1); }
+    .photo-action-btn.delete:hover { background: #ef4444; }
+    
+    .photo-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      pointer-events: none;
+      z-index: 2;
+    }
+    
+    /* Loading skeleton */
+    .photo-card.loading .photo-card-image {
+      background: linear-gradient(90deg, var(--color-sand) 25%, var(--color-bg-secondary) 50%, var(--color-sand) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    /* Compare Section */
+    .compare-section {
+      padding: 80px 32px;
+      background: var(--color-bg);
+    }
+    
+    .compare-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .compare-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    
+    .compare-select {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .compare-select label {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+    
+    .year-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .year-nav-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-card);
+      border: 2px solid var(--color-sand);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .year-nav-btn:hover {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    .year-nav select {
+      padding: 10px 32px 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--color-card);
+      border: 2px solid var(--color-sand);
+      border-radius: var(--radius-md);
+      color: var(--color-primary);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D4A574' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    
+    [data-theme="dark"] .year-nav select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C9A96E' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    }
+    
+    .compare-vs {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    
+    /* Compare Slider */
+    .compare-slider {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      cursor: ew-resize;
+      user-select: none;
+      touch-action: none;
+    }
+    
+    .compare-slider img {
+      display: block;
+      width: 100%;
+      max-height: 500px;
+      object-fit: cover;
+    }
+    
+    .compare-slider-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .compare-slider-left img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: auto;
+      min-width: 100%;
+    }
+    
+    .compare-slider-handle {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 100%;
+      background: white;
+      transform: translateX(-50%);
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+    
+    .compare-slider-handle::before,
+    .compare-slider-handle::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    
+    .compare-slider-handle::before {
+      top: calc(50% - 60px);
+      background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238B7E74' stroke-width='2'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center/24px no-repeat;
+    }
+    
+    .compare-slider-handle::after {
+      top: calc(50% + 12px);
+      background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238B7E74' stroke-width='2'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E") center/24px no-repeat;
+    }
+    
+    .compare-slider-labels {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 24px;
+      pointer-events: none;
+    }
+    
+    .compare-label {
+      padding: 8px 16px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+    
+    /* Upload Section */
+    .upload-section {
+      padding: 80px 32px;
+      background: var(--color-bg-secondary);
+    }
+    
+    .upload-zone {
+      max-width: 800px;
+      margin: 0 auto;
+      border: 3px dashed var(--color-sand);
+      border-radius: var(--radius-xl);
+      padding: 60px 40px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--color-primary);
+      background: rgba(212, 165, 116, 0.05);
+    }
+    
+    .upload-zone.dragover {
+      border-style: solid;
+      transform: scale(1.02);
+    }
+    
+    .upload-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: white;
+    }
+    
+    .upload-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .upload-hint {
+      color: var(--color-text-muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    
+    .upload-formats {
+      display: inline-flex;
+      gap: 8px;
+    }
+    
+    .upload-format {
+      padding: 4px 12px;
+      background: var(--color-sand);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+    
+    /* Upload Progress */
+    .upload-progress {
+      max-width: 800px;
+      margin: 24px auto 0;
+      display: none;
+    }
+    
+    .upload-progress.active { display: block; }
+    
+    .progress-item {
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .progress-name {
+      font-weight: 500;
+      color: var(--color-text);
+    }
+    
+    .progress-status {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+    
+    .progress-status.success { color: #22c55e; }
+    .progress-status.error { color: #ef4444; }
+    
+    .progress-bar {
+      height: 6px;
+      background: var(--color-sand);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal {
+      background: var(--color-card);
+      border-radius: var(--radius-xl);
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow: hidden;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .modal-overlay.active .modal { transform: scale(1); }
+    
+    .modal-content { position: relative; }
+    
+    .modal-content img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    
+    .modal-close:hover {
+      background: rgba(0,0,0,0.8);
+      transform: scale(1.1);
+    }
+    
+    .modal-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 50px;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    
+    .modal-nav:hover {
+      background: rgba(0,0,0,0.8);
+      transform: translateY(-50%) scale(1.1);
+    }
+    
+    .modal-nav.prev { left: 16px; }
+    .modal-nav.next { right: 16px; }
+    
+    .modal-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 24px;
+      background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+      color: white;
+    }
+    
+    .modal-info-year {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--color-golden);
+      margin-bottom: 4px;
+    }
+    
+    .modal-info-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    
+    /* Upload Modal */
+    .upload-modal {
+      width: 500px;
+      padding: 32px;
+    }
+    
+    .upload-modal-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    
+    .upload-preview {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .upload-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    
+    .upload-preview video {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    
+    .upload-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .form-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+    
+    .form-input {
+      padding: 12px 16px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      background: var(--color-bg);
+      border: 2px solid var(--color-sand);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      transition: all 0.2s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    .upload-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    
+    .upload-actions button {
+      flex: 1;
+      padding: 14px 24px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .upload-actions .cancel-btn {
+      background: transparent;
+      border: 2px solid var(--color-sand);
+      color: var(--color-text);
+    }
+    
+    .upload-actions .cancel-btn:hover { background: var(--color-sand); }
+    
+    .upload-actions .save-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border: none;
+      color: white;
+    }
+    
+    .upload-actions .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 80px 32px;
+    }
+    
+    .empty-state-icon {
+      font-size: 80px;
+      margin-bottom: 24px;
+      opacity: 0.6;
+    }
+    
+    .empty-state-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .empty-state-desc {
+      color: var(--color-text-muted);
+      margin-bottom: 24px;
+    }
+    
+    /* Footer */
+    .footer {
+      padding: 40px 32px;
+      text-align: center;
+      border-top: 1px solid var(--color-sand);
+    }
+    
+    .footer-text {
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+    
+    .footer-text a {
+      color: var(--color-primary);
+      text-decoration: none;
+    }
+    
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .toast {
+      padding: 16px 24px;
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(120%);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .toast.show { transform: translateX(0); }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    
+    .toast-icon { font-size: 20px; }
+    .toast.success .toast-icon { color: #22c55e; }
+    .toast.error .toast-icon { color: #ef4444; }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-in { animation: fadeInUp 0.6s ease forwards; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar { padding: 0 16px; }
+      .navbar-title { display: none; }
+      .nav-btn span { display: none; }
+      .hero { padding: 80px 20px 40px; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .hero-btn { width: 100%; justify-content: center; }
+      .timeline-section,
+      .compare-section,
+      .upload-section { padding: 60px 16px; }
+      .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .compare-header { flex-direction: column; gap: 16px; }
+      .upload-zone { padding: 40px 20px; }
+      .upload-formats { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="navbar-brand">
+      <div class="navbar-logo">📷</div>
+      <span class="navbar-title">时光相册</span>
+    </a>
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeToggle" title="切换主题">
+        <span id="themeIcon">🌙</span>
+      </button>
+      <button class="nav-btn" onclick="scrollToSection('compare')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M8 3H3v5M3 16v5h5M21 16v5h-5M3 12h18"/></svg>
+        <span>时光对比</span>
+      </button>
+      <button class="nav-btn primary" onclick="openUploadModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <span>上传</span>
+        <span class="badge" id="photoCount">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="hometownBadge">加载中...</span>
+    </div>
+    <h1 class="hero-title">
+      记录<span class="highlight">变迁</span><br>留住<span class="highlight">记忆</span>
+    </h1>
+    <div class="hero-location">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>记录家的每一个珍贵瞬间</span>
+    </div>
+    <p class="hero-subtitle">
+      用照片串联起时光的轨迹，让每一砖一瓦的变化都成为永恒的记忆。让身在远方的你，随时回到那个魂牵梦绕的地方。
+    </p>
+    <div class="hero-actions">
+      <a href="#timeline" class="hero-btn primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        开始时光之旅
+      </a>
+      <a href="#upload" class="hero-btn secondary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        上传第一张照片
+      </a>
+    </div>
+    <div class="hero-decoration"></div>
+  </section>
+
+  <!-- Timeline Section -->
+  <section class="timeline-section" id="timeline">
+    <div class="section-header">
+      <h2 class="section-title">时光轴</h2>
+      <p class="section-subtitle">点击年份，穿越到那个时刻</p>
+      <div class="section-stats">
+        <div class="stat-item">
+          <span class="stat-value" id="totalPhotos">0</span>
+          <span>张照片</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="totalYears">0</span>
+          <span>个年份</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="timeline-bar">
+      <div class="timeline-track">
+        <div class="timeline-line" id="timelineLine"></div>
+        <div id="timelineYears"></div>
+      </div>
+    </div>
+    
+    <div class="photo-grid" id="photoGrid">
+      <!-- Photos loaded dynamically -->
+    </div>
+  </section>
+
+  <!-- Compare Section -->
+  <section class="compare-section" id="compare">
+    <div class="section-header">
+      <h2 class="section-title">时光对比</h2>
+      <p class="section-subtitle">拖动滑块，见证家乡的变迁</p>
+    </div>
+    
+    <div class="compare-container">
+      <div class="compare-header">
+        <div class="compare-select">
+          <label>较早时期</label>
+          <div class="year-nav">
+            <button class="year-nav-btn" onclick="changeCompareYear('left', -1)">‹</button>
+            <select id="compareLeft"></select>
+            <button class="year-nav-btn" onclick="changeCompareYear('left', 1)">›</button>
+          </div>
+        </div>
+        <span class="compare-vs">VS</span>
+        <div class="compare-select">
+          <label>较晚时期</label>
+          <div class="year-nav">
+            <button class="year-nav-btn" onclick="changeCompareYear('right', -1)">‹</button>
+            <select id="compareRight"></select>
+            <button class="year-nav-btn" onclick="changeCompareYear('right', 1)">›</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="compare-slider" id="compareSlider">
+        <img src="" alt="较晚时期" id="compareRightImg">
+        <div class="compare-slider-left" id="compareLeftContainer">
+          <img src="" alt="较早时期" id="compareLeftImg">
+        </div>
+        <div class="compare-slider-handle" id="compareHandle"></div>
+        <div class="compare-slider-labels">
+          <span class="compare-label" id="compareLeftLabel">--</span>
+          <span class="compare-label" id="compareRightLabel">--</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Upload Section -->
+  <section class="upload-section" id="upload">
+    <div class="section-header">
+      <h2 class="section-title">上传照片</h2>
+      <p class="section-subtitle">为你的家乡记忆增添新的篇章</p>
+    </div>
+    
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      </div>
+      <h3 class="upload-title">拖拽照片到这里</h3>
+      <p class="upload-hint">或点击选择文件，支持多选</p>
+      <div class="upload-formats">
+        <span class="upload-format">JPG</span>
+        <span class="upload-format">PNG</span>
+        <span class="upload-format">WEBP</span>
+        <span class="upload-format">MP4</span>
+        <span class="upload-format">MOV</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+    </div>
+    
+    <div class="upload-progress" id="uploadProgress"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">
+      用 ❤️ 打造 · <a href="#">时光相册</a> · 让记忆永不褪色
+    </p>
+  </footer>
+
+  <!-- Photo Modal -->
+  <div class="modal-overlay" id="photoModal">
+    <div class="modal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <button class="modal-nav prev" onclick="navigatePhoto(-1)">‹</button>
+        <img src="" alt="" id="modalImage">
+        <button class="modal-nav next" onclick="navigatePhoto(1)">›</button>
+        <div class="modal-info">
+          <div class="modal-info-year" id="modalYear"></div>
+          <div class="modal-info-title" id="modalTitle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal upload-modal">
+      <h3 class="upload-modal-title">📷 添加照片信息</h3>
+      <div class="upload-preview">
+        <img src="" alt="" id="uploadPreviewImg">
+        <video src="" controls id="uploadPreviewVideo" style="display:none"></video>
+      </div>
+      <form class="upload-form" id="uploadForm">
+        <input type="hidden" id="uploadFileName">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">拍摄年份</label>
+            <input type="number" class="form-input" id="photoYear" min="1900" max="2100" value="2026" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">拍摄月份</label>
+            <input type="number" class="form-input" id="photoMonth" min="1" max="12" value="4">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">地点描述</label>
+          <input type="text" class="form-input" id="photoLocation" placeholder="例如：家门口、老房子前">
+        </div>
+        <div class="form-group">
+          <label class="form-label">照片标题</label>
+          <input type="text" class="form-input" id="photoTitle" placeholder="例如：春节团聚">
+        </div>
+        <div class="form-group">
+          <label class="form-label">详细描述</label>
+          <input type="text" class="form-input" id="photoDesc" placeholder="描述这个时刻...">
+        </div>
+        <div class="upload-actions">
+          <button type="button" class="cancel-btn" onclick="closeUploadModal()">取消</button>
+          <button type="submit" class="save-btn">保存照片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ============ API Configuration ============
+    const API_BASE = 'http://localhost:5000/api';
+    
+    // ============ State ============
+    let photos = [];
+    let currentPhotoIndex = 0;
+    let uploadedFile = null;
+    let uploadedFileName = '';
+    let availableYears = [];
+    
+    // ============ Theme Toggle ============
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    
+    themeToggle.addEventListener('click', async () => {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', newTheme);
+      themeIcon.textContent = newTheme === 'light' ? '🌙' : '☀️';
+      localStorage.setItem('theme', newTheme);
+      
+      // Save to server
+      try {
+        await fetch(`${API_BASE}/settings`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: newTheme })
+        });
+      } catch (e) {
+        // Ignore server errors for theme
+      }
+    });
+    
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeIcon.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+    
+    // ============ Navbar Scroll ============
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+    
+    // ============ API Functions ============
+    async function loadData() {
+      try {
+        // Load settings
+        const settingsRes = await fetch(`${API_BASE}/settings`);
+        if (settingsRes.ok) {
+          const settings = await settingsRes.json();
+          document.getElementById('hometownBadge').textContent = settings.hometownLocation || '我的家乡';
+        }
+        
+        // Load photos
+        const photosRes = await fetch(`${API_BASE}/media`);
+        if (photosRes.ok) {
+          photos = await photosRes.json();
+          renderPhotos();
+          updateStats();
+        }
+        
+        // Load available years
+        const yearsRes = await fetch(`${API_BASE}/media/years`);
+        if (yearsRes.ok) {
+          availableYears = await yearsRes.json();
+          renderTimeline();
+          initCompareYears();
+        }
+      } catch (e) {
+        console.error('加载数据失败:', e);
+        showToast('连接服务器失败，请确保后端已启动', 'error');
+      }
+    }
+    
+    // ============ Render Photos ============
+    function renderPhotos() {
+      const grid = document.getElementById('photoGrid');
+      
+      if (photos.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state-icon">📷</div>
+            <h3 class="empty-state-title">还没有照片记录</h3>
+            <p class="empty-state-desc">上传第一张照片，开启时光之旅</p>
+          </div>
+        `;
+        return;
+      }
+      
+      grid.innerHTML = photos.map((photo, index) => `
+        <div class="photo-card animate-in" style="animation-delay: ${index * 0.1}s" onclick="openPhotoModal(${index})">
+          <img class="photo-card-image" src="${API_BASE}${photo.fileName}" alt="${photo.title}" loading="lazy" 
+               onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect fill=%22%23E8DFD5%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%238B7E74%22 font-size=%2248%22%3E📷%3C/text%3E%3C/svg%3E'">
+          <div class="photo-card-overlay"></div>
+          <div class="photo-card-actions">
+            <button class="photo-action-btn delete" onclick="event.stopPropagation(); deletePhoto('${photo.id}')" title="删除">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+          <div class="photo-card-content">
+            <div class="photo-card-year">${photo.year}年${photo.month}月</div>
+            <div class="photo-card-title">${photo.title || '无题'}</div>
+            <div class="photo-card-desc">${photo.description || photo.location || ''}</div>
+          </div>
+        </div>
+      `).join('');
+      
+      // Update badge
+      document.getElementById('photoCount').textContent = photos.length;
+    }
+    
+    function updateStats() {
+      document.getElementById('totalPhotos').textContent = photos.length;
+      document.getElementById('totalYears').textContent = availableYears.length;
+    }
+    
+    // ============ Render Timeline ============
+    function renderTimeline() {
+      const container = document.getElementById('timelineYears');
+      const years = availableYears.length > 0 ? availableYears : [2026];
+      
+      container.innerHTML = years.map(year => `
+        <div class="timeline-year ${year === 2026 ? 'active' : ''}" data-year="${year}" onclick="selectYear(${year})">
+          <div class="timeline-dot"></div>
+          <span class="timeline-year-label">${year}</span>
+        </div>
+      `).join('');
+    }
+    
+    function selectYear(year) {
+      document.querySelectorAll('.timeline-year').forEach(marker => {
+        marker.classList.toggle('active', parseInt(marker.dataset.year) === year);
+      });
+      
+      // Find first photo of that year
+      const photoIndex = photos.findIndex(p => p.year === year);
+      if (photoIndex !== -1) {
+        const grid = document.getElementById('photoGrid');
+        const cards = grid.children;
+        if (cards[photoIndex]) {
+          cards[photoIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+    
+    // ============ Photo Modal ============
+    function openPhotoModal(index) {
+      currentPhotoIndex = index;
+      const photo = photos[index];
+      
+      document.getElementById('modalImage').src = `${API_BASE}${photo.fileName}`;
+      document.getElementById('modalYear').textContent = `${photo.year}年${photo.month}月${photo.day}日`;
+      document.getElementById('modalTitle').textContent = photo.title || '无题';
+      document.getElementById('photoModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal() {
+      document.getElementById('photoModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    function navigatePhoto(direction) {
+      currentPhotoIndex = (currentPhotoIndex + direction + photos.length) % photos.length;
+      const photo = photos[currentPhotoIndex];
+      
+      document.getElementById('modalImage').src = `${API_BASE}${photo.fileName}`;
+      document.getElementById('modalYear').textContent = `${photo.year}年${photo.month}月${photo.day}日`;
+      document.getElementById('modalTitle').textContent = photo.title || '无题';
+    }
+    
+    document.getElementById('photoModal').addEventListener('click', e => {
+      if (e.target.classList.contains('modal-overlay')) closeModal();
+    });
+    
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('photoModal').classList.contains('active')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') navigatePhoto(-1);
+      if (e.key === 'ArrowRight') navigatePhoto(1);
+    });
+    
+    // ============ Delete Photo ============
+    async function deletePhoto(id) {
+      if (!confirm('确定要删除这张照片吗？')) return;
+      
+      try {
+        const res = await fetch(`${API_BASE}/media/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          showToast('照片已删除', 'success');
+          loadData();
+        } else {
+          showToast('删除失败', 'error');
+        }
+      } catch (e) {
+        showToast('删除失败', 'error');
+      }
+    }
+    
+    // ============ Upload Functions ============
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    
+    uploadZone.addEventListener('click', () => fileInput.click());
+    
+    uploadZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    
+    fileInput.addEventListener('change', e => {
+      handleFiles(e.target.files);
+    });
+    
+    async function handleFiles(files) {
+      if (files.length === 0) return;
+      
+      const progressContainer = document.getElementById('uploadProgress');
+      progressContainer.innerHTML = '';
+      progressContainer.classList.add('active');
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const fileName = URL.createObjectURL(file);
+        
+        // Show preview for first file
+        if (i === 0) {
+          uploadedFileName = fileName;
+          const previewImg = document.getElementById('uploadPreviewImg');
+          const previewVideo = document.getElementById('uploadPreviewVideo');
+          
+          if (file.type.startsWith('video/')) {
+            previewImg.style.display = 'none';
+            previewVideo.style.display = 'block';
+            previewVideo.src = fileName;
+          } else {
+            previewVideo.style.display = 'none';
+            previewImg.style.display = 'block';
+            previewImg.src = fileName;
+          }
+        }
+        
+        // Create progress item
+        const progressItem = document.createElement('div');
+        progressItem.className = 'progress-item';
+        progressItem.innerHTML = `
+          <div class="progress-header">
+            <span class="progress-name">${file.name}</span>
+            <span class="progress-status" id="status-${i}">上传中...</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" id="progress-${i}" style="width: 0%"></div>
+          </div>
+        `;
+        progressContainer.appendChild(progressItem);
+        
+        // Upload file
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('year', new Date().getFullYear());
+          formData.append('month', new Date().getMonth() + 1);
+          
+          const res = await fetch(`${API_BASE}/media/upload`, {
+            method: 'POST',
+            body: formData
+          });
+          
+          if (res.ok) {
+            const result = await res.json();
+            document.getElementById(`status-${i}`).textContent = '成功 ✓';
+            document.getElementById(`status-${i}`).classList.add('success');
+            document.getElementById(`progress-${i}`).style.width = '100%';
+          } else {
+            document.getElementById(`status-${i}`).textContent = '失败 ✗';
+            document.getElementById(`status-${i}`).classList.add('error');
+          }
+        } catch (e) {
+          document.getElementById(`status-${i}`).textContent = '失败 ✗';
+          document.getElementById(`status-${i}`).classList.add('error');
+        }
+      }
+      
+      // Reload data after uploads complete
+      setTimeout(() => {
+        loadData();
+        showToast('上传完成！', 'success');
+      }, 1000);
+    }
+    
+    function openUploadModal() {
+      // Already handled by handleFiles
+    }
+    
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.remove('active');
+      document.body.style.overflow = '';
+      fileInput.value = '';
+    }
+    
+    document.getElementById('uploadModal').addEventListener('click', e => {
+      if (e.target.classList.contains('modal-overlay')) {
+        closeUploadModal();
+      }
+    });
+    
+    // ============ Compare Slider ============
+    const compareSlider = document.getElementById('compareSlider');
+    const compareHandle = document.getElementById('compareHandle');
+    const compareLeftContainer = document.getElementById('compareLeftContainer');
+    const compareLeft = document.getElementById('compareLeft');
+    const compareRight = document.getElementById('compareRight');
+    
+    let isDragging = false;
+    
+    function updateCompareSlider(position) {
+      const rect = compareSlider.getBoundingClientRect();
+      let percentage = ((position - rect.left) / rect.width) * 100;
+      percentage = Math.max(5, Math.min(95, percentage));
+      
+      compareLeftContainer.style.width = percentage + '%';
+      compareHandle.style.left = percentage + '%';
+    }
+    
+    compareSlider.addEventListener('mousedown', e => {
+      isDragging = true;
+      updateCompareSlider(e.clientX);
+    });
+    
+    document.addEventListener('mousemove', e => {
+      if (isDragging) updateCompareSlider(e.clientX);
+    });
+    
+    document.addEventListener('mouseup', () => { isDragging = false; });
+    
+    compareSlider.addEventListener('touchstart', e => {
+      isDragging = true;
+      updateCompareSlider(e.touches[0].clientX);
+    });
+    
+    compareSlider.addEventListener('touchmove', e => {
+      if (isDragging) updateCompareSlider(e.touches[0].clientX);
+    });
+    
+    compareSlider.addEventListener('touchend', () => { isDragging = false; });
+    
+    function initCompareYears() {
+      const years = availableYears.length > 0 ? availableYears : [2026];
+      const options = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      
+      compareLeft.innerHTML = options;
+      compareRight.innerHTML = options;
+      
+      if (years.length >= 2) {
+        compareLeft.value = years[0];
+        compareRight.value = years[years.length - 1];
+      }
+      
+      updateCompareImages();
+    }
+    
+    function changeCompareYear(side, direction) {
+      const select = document.getElementById(side === 'left' ? 'compareLeft' : 'compareRight');
+      const newIndex = select.selectedIndex + direction;
+      
+      if (newIndex >= 0 && newIndex < select.options.length) {
+        select.selectedIndex = newIndex;
+        updateCompareImages();
+      }
+    }
+    
+    function updateCompareImages() {
+      const leftYear = compareLeft.value;
+      const rightYear = compareRight.value;
+      
+      const leftPhoto = photos.find(p => p.year === parseInt(leftYear));
+      const rightPhoto = photos.find(p => p.year === parseInt(rightYear));
+      
+      const leftImg = document.getElementById('compareLeftImg');
+      const rightImg = document.getElementById('compareRightImg');
+      
+      leftImg.src = leftPhoto ? `${API_BASE}${leftPhoto.fileName}` : '';
+      rightImg.src = rightPhoto ? `${API_BASE}${rightPhoto.fileName}` : '';
+      
+      document.getElementById('compareLeftLabel').textContent = leftYear;
+      document.getElementById('compareRightLabel').textContent = rightYear;
+    }
+    
+    compareLeft.addEventListener('change', updateCompareImages);
+    compareRight.addEventListener('change', updateCompareImages);
+    
+    // ============ Utility ============
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <span class="toast-icon">${type === 'success' ? '✓' : '✕'}</span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+    
+    // ============ Initialize ============
+    loadData();
+  </script>
+</body>
+</html>
