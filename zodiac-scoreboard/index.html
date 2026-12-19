@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字生肖计分游戏</title>
+<style>
+:root {
+  --bg-primary: #0f0f1a;
+  --bg-secondary: #1a1a2e;
+  --bg-card: #222240;
+  --bg-input: #16162a;
+  --border-color: #333366;
+  --text-primary: #e8e8f0;
+  --text-secondary: #9999bb;
+  --text-muted: #666688;
+  --accent-gold: #f0c040;
+  --accent-red: #e05050;
+  --accent-green: #50c080;
+  --accent-blue: #5090e0;
+  --accent-purple: #9070d0;
+  --num-bg: #2a2a4a;
+  --num-hover: #353560;
+  --zodiac-dragon: #c04040;
+  --zodiac-snake: #30a060;
+  --zodiac-horse: #e08040;
+  --zodiac-goat: #b09050;
+  --zodiac-monkey: #707090;
+  --zodiac-rooster: #d0a030;
+  --zodiac-dog: #787898;
+  --zodiac-pig: #c080a0;
+  --zodiac-rat: #8888aa;
+  --zodiac-ox: #606080;
+  --zodiac-tiger: #d05060;
+  --zodiac-rabbit: #e090a0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--bg-secondary), #1e1e38);
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;  
+  margin: 0 auto;
+}
+.header h1 { font-size: 18px; font-weight: 600; color: var(--accent-gold); }
+.header .total-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 20px;
+  text-align: center;
+}
+.header .total-label { font-size: 11px; color: var(--text-secondary); }
+.header .total-value { font-size: 26px; font-weight: 700; color: var(--accent-gold); }
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 16px;
+  width: 80%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-title span.badge {
+  font-size: 11px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 400;
+}
+
+/* Number Board - 12 rows × 5 number columns, grouped by zodiac */
+.num-board {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.num-row {
+  position: relative;
+  display: grid;
+  background: black;
+  padding: 3px 3px 3px 60px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 10px;
+}
+/* 生肖作为行背景水印（不占列） */
+.num-rowbg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 5px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.45;
+  color: var(--text-primary);
+  user-select: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.num-rowbg .rb-icon { font-size: 16px; line-height: 1; }
+.num-rowbg .rb-name { font-size: 16px; font-weight: 100; letter-spacing: 3px; }
+.num-row.has-score .num-rowbg { opacity: 0.2; color: var(--accent-purple); }
+.num-cell.empty { background: transparent; border-color: transparent;  display: none; }
+.num-cell {
+  background: var(--num-bg);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+  transition: all 0.15s ease;
+  position: relative;
+  z-index: 1;
+  user-select: none;
+}
+.num-cell:hover { background: var(--num-hover); }
+.num-cell.has-score { border-color: var(--accent-gold); }
+.num-cell .num-label { font-size: 19px; font-weight: 600; color: var(--text-primary); line-height: 1.1; }
+.num-cell .num-score {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  background: var(--bg-input);
+  border-radius: 6px;
+  padding: 2px 8px;
+  min-width: 38px;
+  text-align: center;
+}
+
+/* 生肖面板已移除：生肖映射直接显示在数字行头（浅浅提醒） */
+
+/* Bottom Section */
+.bottom-section {
+  width: 80%;
+  max-width: 1400px;
+  margin: 0 auto 20px;
+  padding: 0 16px;
+}
+.input-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+.input-area {
+  width: 100%;
+  min-height: 60px;
+  max-height: 100px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+.input-area:focus { border-color: var(--accent-blue); }
+.input-area::placeholder { color: var(--text-muted); }
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+.btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent-blue); color: #fff; }
+.btn-primary:hover { filter: brightness(1.15); }
+.btn-danger { background: var(--accent-red); color: #fff; }
+.btn-danger:hover { filter: brightness(1.15); }
+.btn-warning { background: var(--accent-gold); color: #111; }
+.btn-warning:hover { filter: brightness(1.1); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+.btn-ghost:hover { background: var(--bg-card); color: var(--text-primary); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.parse-preview {
+  margin-top: 12px;
+  background: linear-gradient(135deg, #1a2a1a, #1a1a30);
+  border: 2px solid var(--accent-green);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 15px;
+  color: var(--text-primary);
+  min-height: 50px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.parse-preview .preview-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  margin-bottom: 8px;
+}
+.parse-preview-item { color: var(--accent-green); margin-right: 8px; }
+.parse-preview .preview-entry {
+  display: inline-block;
+  background: rgba(80, 192, 128, 0.12);
+  border: 1px solid rgba(80, 192, 128, 0.3);
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin: 4px 6px 4px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5fe0a0;
+}
+.parse-preview .preview-entry .pe-detail { color: var(--text-primary); }
+.parse-preview .preview-entry .pe-score { color: var(--accent-gold); font-weight: 800; font-size: 16px; }
+.parse-preview .preview-summary {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(240, 192, 64, 0.3);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+/* History Panel */
+.history-section {
+  margin-top: 16px;
+}
+.history-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+/* ===== 测试示例库 ===== */
+.test-panel {
+  display: none;
+  margin-top: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+.test-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.test-current {
+  margin-top: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.test-raw {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-green);
+  font-family: 'SF Mono', 'Consolas', monospace;
+  word-break: break-all;
+}
+.test-expect {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.test-dots {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.test-dot {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.test-dot:hover { border-color: var(--accent-gold); }
+.test-dot.covered { background: rgba(60, 180, 110, 0.18); color: var(--accent-green); border-color: var(--accent-green); }
+.test-dot.current { outline: 2px solid var(--accent-gold); outline-offset: 1px; color: var(--accent-gold); }
+.test-result {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.test-result.pass { background: rgba(60, 180, 110, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); }
+.test-result.fail { background: rgba(200, 70, 70, 0.15); border: 1px solid #d06060; color: #f09090; }
+.test-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .test-dots { grid-template-columns: repeat(8, 1fr); }
+}
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.history-item .hi-index {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.history-item .hi-text { flex: 1; font-size: 13px; word-break: break-all; }
+.history-item .hi-detail {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.history-item .hi-delete {
+  background: none;
+  border: none;
+  color: var(--accent-red);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.history-item .hi-delete:hover { background: rgba(224,80,80,0.15); }
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text-primary);
+  z-index: 1000;
+  animation: toastIn 0.25s ease;
+  pointer-events: none;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+.toast.error { border-color: var(--accent-red); color: var(--accent-red); }
+.toast.success { border-color: var(--accent-green); color: var(--accent-green); }
+
+.empty-state { text-align: center; padding: 24px; color: var(--text-muted); font-size: 13px; }
+
+/* Header session controls (middle) */
+.session-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.session-status {
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+.session-status.active {
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+}
+.session-status .dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.session-time { font-size: 11px; color: var(--text-muted); }
+
+/* Panel footer stats */
+.panel-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.panel-footer .pf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-footer .pf-item { display: flex; align-items: baseline; gap: 6px; }
+.panel-footer .pf-label { font-size: 20px; color: var(--text-secondary); }
+.panel-footer .pf-value { font-size: 20px; font-weight: 700; }
+.panel-footer .pf-num { color: var(--accent-gold); }
+.panel-footer .pf-zod { color: var(--accent-purple); }
+.panel-footer .pf-count { font-size: 13px; color: var(--text-muted); }
+.panel-footer .pf-top3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel-footer .pf-top3 .pf-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.panel-footer .pf-top3-list { font-size: 14px; font-weight: 600; }
+.panel-footer .pf-top3-list .t-rank {
+  color: var(--accent-gold);
+  font-weight: 800;
+  margin-right: 3px;
+  font-size: 15px;
+}
+.panel-footer .pf-top3-list .t-val-num {
+  color: var(--accent-gold);
+  font-weight: 800;
+  background: rgba(240,192,64,0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.panel-footer .pf-top3-list .t-val-zod {
+  color: var(--accent-purple);
+  font-weight: 800;
+  background: rgba(144,112,208,0.12);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.panel-footer .pf-top3-list .t-sep { color: var(--text-muted); margin: 0 8px; }
+
+/* Above-input total bar */
+.above-total {
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 10px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.above-total .at-label { font-size: 36px; color: #fff; opacity: 0.9; }
+.above-total .at-value { font-size: 36px; font-weight: 700; color: #fff; }
+
+@media (max-width: 800px) {
+  .header, .main-layout, .bottom-section { width: 100%; max-width: 100%; }
+  .main-layout { grid-template-columns: 1fr; }
+  .num-row { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .num-cell .num-label { font-size: 16px; }
+  .num-cell .num-score { font-size: 14px; padding: 2px 5px; min-width: 30px; }
+  .num-rowbg .rb-icon { font-size: 30px; }
+  .num-rowbg .rb-name { font-size: 20px; letter-spacing: 1px; }
+  .header { flex-wrap: wrap; gap: 10px; }
+  .header h1 { font-size: 15px; flex: 1 1 100%; }
+  .btn-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>数字生肖计分板</h1>
+  <div class="session-controls">
+    <button class="btn btn-primary" id="startBtn" onclick="startRecording()">开始记录</button>
+    <button class="btn btn-danger" id="endBtn" onclick="endRecording()" style="display:none;">结束记录</button>
+    <span class="session-status" id="sessionStatus"><span class="dot"></span>未开始</span>
+    <span class="session-time" id="sessionTime"></span>
+  </div>
+  <div class="total-box">
+    <div class="total-label">总积分</div>
+    <div class="total-value" id="totalScore">0</div>
+  </div>
+</div>
+
+<div class="main-layout">
+  <!-- 数字区域（按生肖分组，行头浅浅提醒所属生肖） -->
+  <div class="panel">
+    <div class="panel-title">
+      数字区域 1 ~ 49（按生肖分组）
+      <span class="badge" id="numActiveBadge">0 个有分</span>
+    </div>
+    <div class="num-board" id="numGrid"></div>
+    <div class="panel-footer">
+      <div class="pf-row">
+        <div class="pf-item"><span class="pf-label">数字总分</span><span class="pf-value pf-num" id="numFooterTotal">0</span></div>
+        <div class="pf-item"><span class="pf-label">已添加</span><span class="pf-count" id="numFooterCount">0 条</span></div>
+      </div>
+      <div class="pf-top3"><span class="pf-label">前三</span><span class="pf-top3-list" id="numTop3">暂无数据</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部输入区 -->
+<div class="bottom-section">
+  <div class="above-total">
+    <span class="at-label">当前总积分</span>
+    <span class="at-value" id="aboveTotal">0</span>
+  </div>
+  <div class="input-panel">
+    <div class="panel-title">输入区域</div>
+    <textarea class="input-area" id="inputArea" placeholder="输入示例：2.20.34.45.33.32.各30分 龙虎牛鼠狗各号25分"></textarea>
+    <div class="parse-preview" id="parsePreview"><div class="preview-title">解析预览（实时）</div></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="confirmBtn" onclick="confirmInput()">确认添加</button>
+      <button class="btn btn-warning" onclick="undoLast()" id="undoBtn" disabled>回退上一条</button>
+      <button class="btn btn-danger" id="clearBtn" onclick="clearAll()">清空全部</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost" id="sampleBtn" onclick="loadSampleData()">载入示例数据</button>
+    </div>
+
+    <!-- 历史记录 -->
+    <div class="history-section">
+      <div class="panel-title" style="font-size:13px;">
+        操作记录
+        <span class="badge" id="historyBadge">0 条</span>
+        <button class="btn btn-ghost" style="padding:3px 10px;font-size:11px;margin-left:auto;" onclick="clearHistory()">清空记录</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">暂无记录，请在上方输入内容后点击确认添加</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 测试示例库 -->
+  <div class="test-panel">
+    <div class="panel-title">测试示例库（<span id="testTotalCount">0</span> 条）
+      <span class="badge" id="testCoveredBadge">0 已覆盖</span>
+      <button class="btn btn-ghost" style="padding:3px 10px;font-size:11px;margin-left:auto;" onclick="runSelfTest()">运行全部自检</button>
+    </div>
+    <div class="test-controls">
+      <button class="btn btn-ghost" onclick="testPrev()">◀ 上一示例</button>
+      <button class="btn btn-ghost" onclick="testNext()">下一示例 ▶</button>
+      <button class="btn btn-ghost" onclick="testRandom()">随机未覆盖</button>
+      <button class="btn btn-ghost" onclick="testResetCovered()">重置覆盖</button>
+    </div>
+    <div class="test-current">
+      <div class="test-raw" id="testRaw">点击「下一示例」开始加载测试样例</div>
+      <div class="test-expect" id="testExpect"></div>
+    </div>
+    <div class="test-dots" id="testDots"></div>
+    <div class="test-result" id="testResult" style="display:none"></div>
+    <div class="test-hint">每次加载一条示例到输入框（实时预览生效），可点「确认添加」验证计分；加载不同示例直到 46 条全部覆盖，或用「运行全部自检」一键回归验证。</div>
+  </div>
+</div>
+
+<script>
+// ========== 数据模型 ==========
+const ZODIACS = [
+  { key:'rat', name:'鼠', icon:'🐀', color:'#8888aa' },
+  { key:'ox', name:'牛', icon:'🐂', color:'#606080' },
+  { key:'tiger', name:'虎', icon:'🐅', color:'#d05060' },
+  { key:'rabbit', name:'兔', icon:'🐇', color:'#e090a0' },
+  { key:'dragon', name:'龙', icon:'🐉', color:'#c04040' },
+  { key:'snake', name:'蛇', icon:'🐍', color:'#30a060' },
+  { key:'horse', name:'马', icon:'🐴', color:'#e08040' },
+  { key:'goat', name:'羊', icon:'🐑', color:'#b09050' },
+  { key:'monkey', name:'猴', icon:'🐒', color:'#707090' },
+  { key:'rooster', name:'鸡', icon:'🐓', color:'#d0a030' },
+  { key:'dog', name:'狗', icon:'🐕', color:'#787898' },
+  { key:'pig', name:'猪', icon:'🐖', color:'#c080a0' },
+];
+
+const NUM_COUNT = 49;
+
+// 生肖 → 代表数字映射（用于「生肖 + 各数」规则：生肖展开为其对应数字）
+const ZODIAC_NUMBERS = {
+  '鼠': [7, 19, 31, 43],
+  '牛': [6, 18, 30, 42],
+  '虎': [5, 17, 29, 41],
+  '兔': [4, 16, 28, 40],
+  '龙': [3, 15, 27, 39],
+  '蛇': [2, 14, 26, 38],
+  '马': [1, 13, 25, 37, 49],
+  '羊': [12, 24, 36, 48],
+  '猴': [11, 23, 35, 47],
+  '鸡': [10, 22, 34, 46],
+  '狗': [9, 21, 33, 45],
+  '猪': [8, 20, 32, 44],
+};
+
+// 分数存储（仅数字；生肖字已平摊到其对应数字，不再单独计分）
+let numScores = new Array(NUM_COUNT + 1).fill(0); // index 1-49
+
+// 历史记录
+let history = [];
+
+// ========== 初始化渲染 ==========
+function initNumGrid() {
+  const board = document.getElementById('numGrid');
+  // 行顺序：按每个生肖的首个数字升序（马1、蛇2、龙3…羊12），与用户给定的分组一致
+  const rowOrder = [...ZODIACS].sort((a, b) => ZODIAC_NUMBERS[a.name][0] - ZODIAC_NUMBERS[b.name][0]);
+
+  rowOrder.forEach(z => {
+    const nums = ZODIAC_NUMBERS[z.name] || [];
+    const row = document.createElement('div');
+    row.className = 'num-row';
+    row.id = `zrow-${z.name}`;
+    row.title = `${z.name}：${nums.join('、')}`;
+
+    // 生肖作为行背景水印（不占列），仅作视觉分组标签
+    const bg = document.createElement('div');
+    bg.className = 'num-rowbg';
+    bg.innerHTML = `<span class="rb-icon">${z.icon}</span><span class="rb-name">${z.name}</span>`;
+    row.appendChild(bg);
+
+    // 数字单元格：固定 5 列，不足补空位（保持列对齐）
+    for (let i = 0; i < 5; i++) {
+      const cell = document.createElement('div');
+      if (i < nums.length) {
+        const n = nums[i];
+        cell.className = 'num-cell';
+        cell.id = `num-${n}`;
+        cell.innerHTML = `<span class="num-label">${n}</span><span class="num-score" id="ns-${n}">0</span>`;
+      } else {
+        cell.className = 'num-cell empty';
+      }
+      row.appendChild(cell);
+    }
+    board.appendChild(row);
+  });
+}
+
+// ========== 解析引擎 ==========
+function parseInput(text) {
+  if (!text.trim()) return [];
+  const results = [];
+
+  // 按行分割
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+  for (const line of lines) {
+    const parsed = parseLine(line);
+    parsed.forEach(p => results.push(p));
+  }
+  return results;
+}
+
+// 从一段文本中抽取「数字/生肖」目标（数组，保留重复以支持重复计分）
+// 生肖字一律作为「生肖目标」保留在 zodiacs 中，其对应数字的分数分摊在 buildDeltas 中完成
+//   —— 不再区分「各数」是否展开：无论 各数 / 各号 / 各 / 各肖 / 裸各，生肖均按对应数字【平分】分值
+function extractTargets(run) {
+  const numbers = [];
+  const zodiacs = [];
+  // 半角+全角分隔符统一：。．. ／/ －- 、，, ；; 全角空格　 + 常规空白
+  const normalized = run.replace(/[。．.／/、，,；;　 \t\-－]+/g, ',');
+  const tokens = normalized.split(',').map(t => t.trim()).filter(Boolean);
+  for (const token of tokens) {
+    const n = parseInt(token, 10);
+    if (!isNaN(n) && n >= 1 && n <= NUM_COUNT) {
+      numbers.push(n);
+      continue;
+    }
+    // 逐字符扫描生肖单字（十二生肖均为单字），保留在文本中的出现顺序（含重复）
+    for (const ch of token) {
+      const z = ZODIACS.find(z => z.name === ch);
+      if (z) zodiacs.push(z.key);
+    }
+  }
+  return { numbers, zodiacs };
+}
+
+// 构建明细字符串（展示用）
+//   - 数字：1,2,3号
+//   - 生肖：生肖字(对应数字1,数字2,...)  —— 预览区/历史区统一，直观看出生肖被展开到哪些数字
+function buildDetail(numbers, zodiacs) {
+  const parts = [];
+  if (numbers.length > 0) parts.push(numbers.join(',') + '号');
+  (zodiacs || []).forEach(k => {
+    const z = ZODIACS.find(z => z.key === k);
+    if (!z) return;
+    const nums = ZODIAC_NUMBERS[z.name] || [];
+    parts.push(`${z.name}(${nums.join(',')})`);
+  });
+  return parts.length > 0 ? parts.join(' + ') : '';
+}
+
+// 分数显示：整数直接显示，非整数保留至多两位小数并去掉多余的 .0
+function fmtScore(n) {
+  const r = Math.round((n + Number.EPSILON) * 100) / 100;
+  return String(r);
+}
+
+// 计算「每条记录实际加到每个数字上的增量」
+//   - 显式数字：每个 +score（全分）
+//   - 生肖：默认 score 在该生肖的对应数字间【平分】
+//   - 当关键词为「各数 / 各号」时，生肖对应的每个数字都 +score（不平分）
+function buildDeltas(numbers, zodiacs, score, zodiacFullScore = false) {
+  const deltas = [];
+  (numbers || []).forEach(n => deltas.push([n, score]));
+  (zodiacs || []).forEach(k => {
+    const z = ZODIACS.find(z => z.key === k);
+    if (!z) return;
+    const nums = ZODIAC_NUMBERS[z.name] || [];
+    const cnt = nums.length;
+    if (cnt === 0) return;
+    const per = zodiacFullScore ? score : score / cnt;
+    nums.forEach(n => deltas.push([n, per]));
+  });
+  return deltas;
+}
+
+function isFullZodiacScoreMarker(kw) {
+  return kw === '各数' || kw === '各号';
+}
+
+// 解析关键词的展示文案：区分 各数 / 各号 / 各肖 / 各 / 一个号，空则回退为「各」
+function kwLabel(kw) {
+  return (kw && kw.length) ? kw : '各';
+}
+
+// 解析单行，可返回多条记录（支持：一行多分值 / 一行多记录 / 尾随分值）
+function parseLine(line) {
+  const rawLine = line;
+  const entries = [];
+
+  // 1) 收集所有「分值标记」
+  //    前缀型：各 / 各数 / 各号 / 各肖 / 一个号 + 数字
+  //    后缀型：行尾 /数字（内部 / 仅作分隔符，不在此命中）
+  //    所有关键词下，生肖均作为「生肖目标」保留，分数由其对应数字【平分】（不再展开）
+  const markers = [];
+  const prefixRe = /(一个号|各[个数号肖]?)\s*(\d+)/g;
+  let pm;
+  while ((pm = prefixRe.exec(line)) !== null) {
+    markers.push({ start: pm.index, end: pm.index + pm[0].length, score: parseInt(pm[2], 10), kw: pm[1] });
+  }
+  const suffixRe = /\/(\d+)\s*分?\s*$/;
+  const sm = suffixRe.exec(line);
+  if (sm) {
+    markers.push({ start: sm.index, end: sm.index + sm[0].length, score: parseInt(sm[1], 10), kw: '' });
+  }
+
+  // 2) 有标记：按标记把「标记前的目标串」切成多条独立记录
+  if (markers.length > 0) {
+    markers.sort((a, b) => a.start - b.start);
+    let prevEnd = 0;
+    for (const mk of markers) {
+      const run = line.slice(prevEnd, mk.start);
+      const { numbers, zodiacs } = extractTargets(run);
+      if (numbers.length > 0 || zodiacs.length > 0) {
+        const zodiacFullScore = zodiacs.length > 0 && isFullZodiacScoreMarker(mk.kw);
+        entries.push({ raw: rawLine, numbers, zodiacs, score: mk.score, zodiacFullScore, kw: mk.kw, detail: buildDetail(numbers, zodiacs), deltas: buildDeltas(numbers, zodiacs, mk.score, zodiacFullScore) });
+      }
+      prevEnd = mk.end;
+    }
+    // 最后一个标记之后的残留（通常为空，或「分」等无害字符）
+    const tail = line.slice(prevEnd);
+    const { numbers, zodiacs } = extractTargets(tail);
+    if (numbers.length > 0 || zodiacs.length > 0) {
+      const lastMarker = markers[markers.length - 1];
+      const zodiacFullScore = zodiacs.length > 0 && isFullZodiacScoreMarker(lastMarker.kw);
+      entries.push({ raw: rawLine, numbers, zodiacs, score: lastMarker.score, zodiacFullScore, kw: lastMarker.kw, detail: buildDetail(numbers, zodiacs), deltas: buildDeltas(numbers, zodiacs, lastMarker.score, zodiacFullScore) });
+    }
+    return entries;
+  }
+
+  // 3) 尾随分值兜底：整行无任何关键词时，末位 token 视为分值
+  const normalized = line.replace(/[。．.／/、，,；;　 \t\-－]+/g, ',');
+  const toks = normalized.split(',').map(t => t.trim()).filter(Boolean);
+  if (toks.length >= 2) {
+    const last = parseInt(toks[toks.length - 1], 10);
+    if (!isNaN(last) && last >= 1 && last <= NUM_COUNT) {
+      const numbers = [], zodiacs = [];
+      for (const token of toks.slice(0, -1)) {
+        const n = parseInt(token, 10);
+        if (!isNaN(n) && n >= 1 && n <= NUM_COUNT) { numbers.push(n); continue; }
+        for (const ch of token) {
+          const z = ZODIACS.find(z => z.name === ch);
+          if (z) zodiacs.push(z.key);
+        }
+      }
+      if (numbers.length > 0 || zodiacs.length > 0) {
+        entries.push({ raw: rawLine, numbers, zodiacs, score: last, zodiacFullScore: false, kw: '', detail: buildDetail(numbers, zodiacs), deltas: buildDeltas(numbers, zodiacs, last, false) });
+      }
+    }
+  }
+  return entries;
+}
+
+// ========== 核心操作 ==========
+// 取一条记录的「实际增量」；旧数据若无 deltas 则按当前规则（数字全分 + 生肖平摊）重建
+function getEntryDeltas(entry) {
+  if (entry.deltas && entry.deltas.length) return entry.deltas;
+  return buildDeltas(entry.numbers || [], entry.zodiacs || [], entry.score || 0, !!entry.zodiacFullScore);
+}
+
+function applyEntry(entry) {
+  getEntryDeltas(entry).forEach(([n, amt]) => { numScores[n] += amt; });
+}
+
+function removeEntry(entry) {
+  getEntryDeltas(entry).forEach(([n, amt]) => { numScores[n] -= amt; });
+}
+
+function refreshDisplay() {
+  // 刷新数字（生肖计分已平摊到对应数字，仅数字有分）
+  let numActiveCount = 0;
+  for (let i = 1; i <= NUM_COUNT; i++) {
+    const el = document.getElementById(`num-${i}`);
+    const scoreEl = document.getElementById(`ns-${i}`);
+    const s = numScores[i];
+    scoreEl.textContent = fmtScore(s);
+    if (s > 0) {
+      el.classList.add('has-score');
+      numActiveCount++;
+    } else {
+      el.classList.remove('has-score');
+    }
+  }
+  document.getElementById('numActiveBadge').textContent = `${numActiveCount} 个有分`;
+
+  // 总分（仅数字总分；生肖字已平摊到数字，不再单独计分）
+  const numTotal = numScores.reduce((a, b) => a + b, 0);
+  document.getElementById('totalScore').textContent = fmtScore(numTotal);
+
+  // 输入区上方总积分
+  document.getElementById('aboveTotal').textContent = fmtScore(numTotal);
+
+  // 区域尾部统计
+  let entryCount = 0;
+  history.forEach(e => { if ((e.numbers && e.numbers.length > 0) || (e.zodiacs && e.zodiacs.length > 0)) entryCount++; });
+  document.getElementById('numFooterTotal').textContent = fmtScore(numTotal);
+  document.getElementById('numFooterCount').textContent = `${entryCount} 条`;
+
+  // 前三名（数字区）
+  document.getElementById('numTop3').innerHTML = top3NumbersHTML();
+
+  // 记录中则每次操作写入 localStorage，意外关闭可恢复
+  saveState();
+}
+
+// 数字区前三名（按积分降序）
+function top3NumbersHTML() {
+  const arr = [];
+  for (let i = 1; i <= NUM_COUNT; i++) if (numScores[i] > 0) arr.push({ v: i, s: numScores[i] });
+  arr.sort((a, b) => b.s - a.s);
+  const top = arr.slice(0, 3);
+  if (top.length === 0) return '暂无数据';
+  return top.map((t, i) => `<span class="t-rank">${i + 1}.</span><span class="t-val-num">${t.v}号 ${t.s}</span>`).join('<span class="t-sep">·</span>');
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('historyBadge').textContent = `${history.length} 条`;
+  document.getElementById('undoBtn').disabled = history.length === 0;
+
+  if (history.length === 0) {
+    list.innerHTML = '<div class="empty-state">暂无记录，请在上方输入内容后点击确认添加</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  history.forEach((entry, idx) => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `
+      <span class="hi-index">${idx + 1}</span>
+      <span class="hi-text">${escapeHtml(entry.raw)}</span>
+      <span class="hi-detail">${entry.detail} ${kwLabel(entry.kw)} × ${entry.score}分</span>
+      <button class="hi-delete" onclick="deleteHistory(${idx})" title="删除此条并重新计算">×</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ========== 用户操作 ==========
+function confirmInput() {
+  const text = document.getElementById('inputArea').value;
+  const entries = parseInput(text);
+  if (entries.length === 0) {
+    showToast('未能解析出有效内容，请检查输入格式', 'error');
+    return;
+  }
+
+  entries.forEach(entry => {
+    applyEntry(entry);
+    history.push(entry);
+  });
+
+  refreshDisplay();
+  renderHistory();
+  document.getElementById('inputArea').value = '';
+  document.getElementById('parsePreview').innerHTML = '<div class="preview-title">解析预览（实时）</div>';
+  showToast(`成功添加 ${entries.length} 条记录`, 'success');
+}
+
+function undoLast() {
+  if (history.length === 0) return;
+  const last = history.pop();
+  removeEntry(last);
+  refreshDisplay();
+  renderHistory();
+  showToast('已回退最后一条记录', 'success');
+}
+
+function deleteHistory(idx) {
+  if (idx < 0 || idx >= history.length) return;
+  const removed = history.splice(idx, 1)[0];
+  removeEntry(removed);
+  refreshDisplay();
+  renderHistory();
+  showToast(`已删除第 ${idx + 1} 条，已重新计算`, 'success');
+}
+
+function clearAll() {
+  const hasData = history.length > 0 || numScores.some(s => s > 0);
+  if (!hasData) return;
+  if (!confirm('确定要清空全部数据吗？\n此操作将清除所有数字积分与历史记录，且不可撤销。')) return;
+  numScores.fill(0);
+  history = [];
+  refreshDisplay();
+  renderHistory();
+  showToast('已清空所有数据', 'success');
+}
+
+function clearHistory() {
+  // 只清空历史但保留当前分数状态（或全部重置？这里选择全部重算）
+  while (history.length > 0) {
+    const e = history.pop();
+    removeEntry(e);
+  }
+  refreshDisplay();
+  renderHistory();
+}
+
+// ========== 本地持久化（localStorage） ==========
+// 仅当「记录中」(session.active) 才写入；意外关闭后重新打开可自动恢复。
+// 点击「结束记录」(active=false) 后清空存储，重新打开不再加载历史数据。
+const STORE_KEY = 'ng_score_board_v2';
+
+let session = { active: false, startedAt: null, endedAt: null };
+
+// 刷新/每次操作调用：记录中则持久化，否则清理存储（不残留可恢复数据）
+function saveState() {
+  try {
+    if (session.active) {
+      const data = { numScores: numScores, history: history, session: session };
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } else {
+      localStorage.removeItem(STORE_KEY);
+    }
+  } catch (e) {
+    console.warn('保存到 localStorage 失败:', e);
+  }
+}
+
+// 页面加载时调用：仅当存储中存在「记录中」会话才恢复；否则不恢复并清理
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    if (data.session && data.session.active) {
+      if (Array.isArray(data.numScores) && data.numScores.length === NUM_COUNT + 1) {
+        numScores = data.numScores;
+      }
+      if (Array.isArray(data.history)) {
+        history = data.history.filter(e => e && typeof e.score === 'number');
+      }
+      session = data.session;
+      return true;
+    }
+    // 会话已结束/未开始：不恢复并清理存储
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    return false;
+  } catch (e) {
+    console.warn('读取 localStorage 失败:', e);
+    return false;
+  }
+}
+
+function updateSessionUI() {
+  const statusEl = document.getElementById('sessionStatus');
+  const timeEl = document.getElementById('sessionTime');
+  const startBtn = document.getElementById('startBtn');
+  const endBtn = document.getElementById('endBtn');
+  const ended = session.endedAt && !session.active;
+  if (session.active) {
+    statusEl.className = 'session-status active';
+    statusEl.innerHTML = '<span class="dot"></span>记录中';
+    startBtn.style.display = 'none';
+    endBtn.style.display = 'inline-flex';
+    timeEl.textContent = session.startedAt ? '开始于 ' + new Date(session.startedAt).toLocaleString() : '';
+  } else if (ended) {
+    statusEl.className = 'session-status';
+    statusEl.innerHTML = '<span class="dot"></span>已结束（已锁定）';
+    startBtn.style.display = 'inline-flex';
+    endBtn.style.display = 'none';
+    timeEl.textContent = '结束于 ' + new Date(session.endedAt).toLocaleString();
+  } else {
+    statusEl.className = 'session-status';
+    statusEl.innerHTML = '<span class="dot"></span>未开始';
+    startBtn.style.display = 'inline-flex';
+    endBtn.style.display = 'none';
+    timeEl.textContent = '';
+  }
+  applyLockState();
+}
+
+// 结束后锁定编辑控件，使“积分不可再改变”成为事实
+function applyLockState() {
+  const ended = session.endedAt && !session.active;
+  const editable = !ended;
+  document.getElementById('inputArea').disabled = !editable;
+  document.getElementById('confirmBtn').disabled = !editable;
+  document.getElementById('undoBtn').disabled = !editable || history.length === 0;
+  document.getElementById('clearBtn').disabled = !editable;
+  document.getElementById('sampleBtn').disabled = !editable;
+  const hl = document.getElementById('historyList');
+  hl.style.pointerEvents = editable ? '' : 'none';
+  hl.style.opacity = editable ? '' : '0.5';
+}
+
+// 点击开始：清空之前的数据，建立本次记录会话，数据持续写入本地缓存
+function startRecording() {
+  // 先清空之前所有计分与历史
+  numScores.fill(0);
+  history = [];
+  session = { active: true, startedAt: Date.now(), endedAt: null };
+  refreshDisplay();
+  renderHistory();
+  updateSessionUI();
+  showToast('已开始新记录，已清空之前的数据', 'success');
+}
+
+// 点击结束：标记结束、导出 JSON，并锁定编辑
+function endRecording() {
+  if (!session.active && history.length === 0) {
+    showToast('暂无数据可保存', 'error');
+    return;
+  }
+  if (!confirm('确定结束记录吗？\n结束后将导出 JSON 文件，且积分将不可再改变。')) return;
+  session.endedAt = Date.now();
+  session.active = false;
+  saveState();
+  downloadJSON();
+  updateSessionUI();
+  alert('记录已结束，本次数据已导出为 JSON 文件。\n结束后积分将不可再改变。\n如需继续，请点击“开始记录”开启新的一局。');
+}
+
+// 导出本次数据为 JSON 文件
+function downloadJSON() {
+  const numObj = {};
+  for (let i = 1; i <= NUM_COUNT; i++) numObj[i] = numScores[i];
+  const numTotal = numScores.reduce((a, b) => a + b, 0);
+  const out = {
+    exportedAt: new Date().toISOString(),
+    session: session,
+    numbers: numObj,
+    history: history,
+    totals: {
+      numbers: numTotal,
+      entryCount: history.length,
+    },
+  };
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `计分记录_${ts}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ========== 实时预览 ==========
+document.getElementById('inputArea').addEventListener('input', function() {
+  const entries = parseInput(this.value);
+  const preview = document.getElementById('parsePreview');
+  if (entries.length === 0) {
+    preview.innerHTML = '<div class="preview-title">解析预览（实时）</div><span style="color:var(--text-muted)">等待输入...</span>';
+    return;
+  }
+  let html = '<div class="preview-title">即将添加以下内容：</div>';
+  entries.forEach((e, i) => {
+    html += `<span class="preview-entry"><span class="pe-detail">${e.detail || '项'}</span> <span class="pe-score">${kwLabel(e.kw)} ${e.score} 分</span></span>`;
+  });
+  // 汇总提示
+  const totalNums = entries.reduce((s,e)=>s+e.numbers.length,0);
+  const totalZods = entries.reduce((s,e)=>s+e.zodiacs.length,0);
+  const totalScore = entries.reduce((s,e)=>s+getEntryDeltas(e).reduce((sum, item)=>sum+item[1],0),0);
+  if (entries.length > 0) {
+    html += `<div class="preview-summary">共 ${entries.length} 条 · ${totalNums} 个数字 · ${totalZods} 个生肖 · 累计 +${totalScore} 分</div>`;
+  }
+  preview.innerHTML = html;
+});
+
+// ========== 示例数据 ==========
+function loadSampleData() {
+  document.getElementById('inputArea').value = `2.20.34.45.33.32.各30
+11.22.35.45.32.36 各50分
+25.23.14.38.47.39各10分
+25.34.31.43.38/20分
+25-21-32-45-23/20分
+25   24    32   21  各20分
+25。34。17。36各20分
+21/32/45/34/19各20分
+23.32.42.31.41各50分
+龙虎牛鼠狗各号25分
+龙鸡蛇牛各肖100分
+龙狗鸡各号25分
+狗   龙各20分`;
+  document.getElementById('inputArea').dispatchEvent(new Event('input'));
+  showToast('已加载示例数据，请点击"确认添加"', 'success');
+}
+
+// ========== 测试示例库 ==========
+// expect: 每条记录用 { n:[数字], z:[生肖名], score:分值 } 描述；多记录为一行多分值
+const TEST_LIBRARY = [
+  { id: 1,  raw: '狗各数5',                       note: '生肖+各数 → 对应每个数字全分', expect: [{ z:['狗'], score:5, full:true }] },
+  { id: 2,  raw: '24各数10',                      note: '数字 + 各数',         expect: [{ n:[24], score:10 }] },
+  { id: 3,  raw: '38.各100',                      note: '数字前有 .',          expect: [{ n:[38], score:100 }] },
+  { id: 4,  raw: '28.各50',                       note: '',                    expect: [{ n:[28], score:50 }] },
+  { id: 5,  raw: '48.各30',                       note: '',                    expect: [{ n:[48], score:30 }] },
+  { id: 6,  raw: '18.各10',                       note: '',                    expect: [{ n:[18], score:10 }] },
+  { id: 7,  raw: '30.03.12.01.41.一个号20',       note: '零填充 + 一个号',      expect: [{ n:[30,3,12,1,41], score:20 }] },
+  { id: 8,  raw: '23，35，47各30',                note: '全角逗号 ，',          expect: [{ n:[23,35,47], score:30 }] },
+  { id: 9,  raw: '07/12/13/23/24/03/04/14/15/25/各15', note: '末尾 / 为分隔',   expect: [{ n:[7,12,13,23,24,3,4,14,15,25], score:15 }] },
+  { id: 10, raw: '08/18/19/29/30/09/10/20/26/31各10',  note: '零填充',          expect: [{ n:[8,18,19,29,30,9,10,20,26,31], score:10 }] },
+  { id: 11, raw: '02/27/35/47/33/45/37/34/22/32/44/42/各5', note: '',          expect: [{ n:[2,27,35,47,33,45,37,34,22,32,44,42], score:5 }] },
+  { id: 12, raw: '22 46 33 44 08 13 34  49  29 01 23各10', note: '多空格+零填充', expect: [{ n:[22,46,33,44,8,13,34,49,29,1,23], score:10 }] },
+  { id: 13, raw: '马羊鸡各号10',                   note: '生肖 + 各号 → 对应每个数字全分', expect: [{ z:['马','羊','鸡'], score:10, full:true }] },
+  { id: 14, raw: '牛羊各号15',                     note: '生肖 + 各号 → 对应每个数字全分', expect: [{ z:['牛','羊'], score:15, full:true }] },
+  { id: 15, raw: '20-02-18-29-47-24-17各号10',    note: '- 作分隔',            expect: [{ n:[20,2,18,29,47,24,17], score:10 }] },
+  { id: 16, raw: '.15.27.25.33.39.11.17.21.26.36.4.5.42.48.41..47/10', note: '前导. 双.. 4.5', expect: [{ n:[15,27,25,33,39,11,17,21,26,36,4,5,42,48,41,47], score:10 }] },
+  { id: 17, raw: '12.16.18.22..28.32.34.38.44.46./20', note: '双.. 尾/',        expect: [{ n:[12,16,18,22,28,32,34,38,44,46], score:20 }] },
+  { id: 18, raw: '38.26.34.12.20.05.各5',          note: '零填充 05',           expect: [{ n:[38,26,34,12,20,5], score:5 }] },
+  { id: 19, raw: '02-20',                         note: '无关键词·末位为分',    expect: [{ n:[2], score:20 }] },
+  { id: 20, raw: '22-20',                         note: '尾随分值',             expect: [{ n:[22], score:20 }] },
+  { id: 21, raw: '21-15',                         note: '尾随分值',             expect: [{ n:[21], score:15 }] },
+  { id: 22, raw: '33-15',                         note: '尾随分值',             expect: [{ n:[33], score:15 }] },
+  { id: 23, raw: '35 20 38 15 25 34 26 23一个号60', note: '一个号',            expect: [{ n:[35,20,38,15,25,34,26,23], score:60 }] },
+  { id: 24, raw: '猴各25，马各10',                note: '一行两条(多记录)',      expect: [{ z:['猴'], score:25 }, { z:['马'], score:10 }] },
+  { id: 25, raw: '6/5',                           note: '/N',                   expect: [{ n:[6], score:5 }] },
+  { id: 26, raw: '18/80',                         note: '/N',                   expect: [{ n:[18], score:80 }] },
+  { id: 27, raw: '30/50',                         note: '/N',                   expect: [{ n:[30], score:50 }] },
+  { id: 28, raw: '42/5',                          note: '/N',                   expect: [{ n:[42], score:5 }] },
+  { id: 29, raw: '1.25各5    13/20',              note: '一行两条(多记录)',      expect: [{ n:[1,25], score:5 }, { n:[13], score:20 }] },
+  { id: 30, raw: '37/30',                         note: '/N',                   expect: [{ n:[37], score:30 }] },
+  { id: 31, raw: '鸡各15',                         note: '生肖 + 裸各',          expect: [{ z:['鸡'], score:15 }] },
+  { id: 32, raw: '22/30',                         note: '/N',                   expect: [{ n:[22], score:30 }] },
+  { id: 33, raw: '16-28-40/20',                   note: '- 分隔 + /N',          expect: [{ n:[16,28,40], score:20 }] },
+  { id: 34, raw: '17  25  49 各25',               note: '多空格',               expect: [{ n:[17,25,49], score:25 }] },
+  { id: 35, raw: '马各20',                         note: '生肖 + 裸各',          expect: [{ z:['马'], score:20 }] },
+  { id: 36, raw: '兔各10',                         note: '生肖 + 裸各',          expect: [{ z:['兔'], score:10 }] },
+  { id: 37, raw: '13各80',                         note: '数字 + 裸各',          expect: [{ n:[13], score:80 }] },
+  { id: 38, raw: '1各30',                          note: '数字 + 裸各',          expect: [{ n:[1], score:30 }] },
+  { id: 39, raw: '10各20',                         note: '数字 + 裸各',          expect: [{ n:[10], score:20 }] },
+  { id: 40, raw: '龙虎牛各数20',                   note: '生肖+各数 → 对应每个数字全分', expect: [{ z:['龙','虎','牛'], score:20, full:true }] },
+  { id: 41, raw: '生肖，号码都可能重复',            note: '注释：确认重复计分',    expect: [] },
+  { id: 42, raw: '龙虎兔各20',                     note: '生肖 + 裸各',          expect: [{ z:['龙','虎','兔'], score:20 }] },
+  // ---- 新增：生肖↔数字映射规则（生肖 + 各数）----
+  { id: 43, raw: '羊猴狗各数100',                  note: '生肖各数 → 对应每个数字全分', expect: [{ z:['羊','猴','狗'], score:100, full:true }] },
+  { id: 44, raw: '马各数50',                       note: '马含 5 个数字(1,13,25,37,49)，每个数字 +50', expect: [{ z:['马'], score:50, full:true }] },
+  { id: 45, raw: '龙各数30 虎各数30',              note: '一行两条各数（对应每个数字全分）', expect: [{ z:['龙'], score:30, full:true }, { z:['虎'], score:30, full:true }] },
+  { id: 46, raw: '狗鸡各号25分',                   note: '生肖各号 → 对应每个数字全分', expect: [{ z:['狗','鸡'], score:25, full:true }] },
+];
+
+let testCovered = new Set();   // 已加载/覆盖的示例 id
+let testCurrent = 0;           // 当前示例索引（0 基）
+
+function renderTestDots() {
+  const box = document.getElementById('testDots');
+  box.innerHTML = '';
+  TEST_LIBRARY.forEach((t, idx) => {
+    const d = document.createElement('div');
+    d.className = 'test-dot' + (testCovered.has(t.id) ? ' covered' : '') + (idx === testCurrent ? ' current' : '');
+    d.title = `#${t.id} ${t.raw}`;
+    d.textContent = t.id;
+    d.onclick = () => loadTestCase(idx);
+    box.appendChild(d);
+  });
+  document.getElementById('testCoveredBadge').textContent = `${testCovered.size}/${TEST_LIBRARY.length} 已覆盖`;
+}
+
+function renderTestStatus() {
+  const t = TEST_LIBRARY[testCurrent];
+  document.getElementById('testRaw').textContent = `示例 #${t.id}：${t.raw}`;
+  const exp = t.expect.length === 0 ? '（注释/无解析，期望为空）' :
+    t.expect.map(e => {
+      const parts = [];
+      if (e.n && e.n.length) parts.push(e.n.join(',') + '号');
+      if (e.z && e.z.length) {
+        e.z.forEach(zname => {
+          const nums = ZODIAC_NUMBERS[zname] || [];
+          parts.push(`${zname}(${nums.join(',')})`);
+        });
+      }
+      return parts.join(' + ') + (e.full ? ' 每号各' : ' 各') + e.score + '分';
+    }).join(' ｜ ');
+  document.getElementById('testExpect').textContent = `期望：${exp}` + (t.note ? `（${t.note}）` : '');
+}
+
+function loadTestCase(idx, markCovered = true) {
+  testCurrent = (idx + TEST_LIBRARY.length) % TEST_LIBRARY.length;
+  const t = TEST_LIBRARY[testCurrent];
+  const area = document.getElementById('inputArea');
+  area.value = t.raw;
+  area.dispatchEvent(new Event('input'));   // 触发实时预览
+  if (markCovered) testCovered.add(t.id);
+  renderTestDots();
+  renderTestStatus();
+  if (testCovered.size === TEST_LIBRARY.length) {
+    showToast(`✅ 全部示例已加载完毕（${TEST_LIBRARY.length}/${TEST_LIBRARY.length}）`, 'success');
+  }
+}
+
+function testNext() { loadTestCase(testCurrent + 1); }
+function testPrev() { loadTestCase(testCurrent - 1); }
+function testRandom() {
+  const pending = TEST_LIBRARY.map((t, i) => i).filter(i => !testCovered.has(TEST_LIBRARY[i].id));
+  if (pending.length === 0) { showToast('全部示例已覆盖，点击「重置覆盖」可重新开始', ''); return; }
+  const pick = pending[Math.floor(Math.random() * pending.length)];
+  loadTestCase(pick);
+}
+function testResetCovered() {
+  testCovered = new Set();
+  renderTestDots();
+  showToast('已重置覆盖进度', '');
+}
+
+// 将解析结果与期望做无序比较（数字/生肖均按多重集比对）
+function entriesMatch(actual, expect) {
+  if (actual.length !== expect.length) return false;
+  const sig = e => {
+    const ns = [...e.numbers].sort((a, b) => a - b).join(',');
+    const zs = e.zodiacs.map(k => ZODIACS.find(z => z.key === k).name).sort().join(',');
+    return `${ns}|${zs}|${e.score}|${!!e.zodiacFullScore}`;
+  };
+  const a = actual.map(sig).sort();
+  const b = expect.map(e =>
+    `${(e.n || []).slice().sort((x, y) => x - y).join(',')}|${(e.z || []).slice().sort().join(',')}|${e.score}|${!!e.full}`
+  ).sort();
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// 运行全部 46 条自检，输出通过/失败汇总
+function runSelfTest() {
+  let pass = 0, fail = 0;
+  const fails = [];
+  TEST_LIBRARY.forEach(t => {
+    const actual = parseInput(t.raw);
+    if (entriesMatch(actual, t.expect)) {
+      pass++;
+    } else {
+      fail++;
+      const got = actual.map(a => ({
+        n: a.numbers,
+        z: a.zodiacs.map(k => ZODIACS.find(z => z.key === k).name),
+        s: a.score,
+        full: !!a.zodiacFullScore,
+      }));
+      fails.push(`#${t.id}「${t.raw}」解析不符 → 得到 ${JSON.stringify(got)}`);
+    }
+  });
+  const box = document.getElementById('testResult');
+  box.style.display = 'block';
+  if (fail === 0) {
+    box.className = 'test-result pass';
+    box.innerHTML = `✅ 自检全部通过：${pass}/${TEST_LIBRARY.length} 条全部符合预期。`;
+  } else {
+    box.className = 'test-result fail';
+    box.innerHTML = `❌ 自检失败 ${fail} 条（通过 ${pass} 条）：<br>` + fails.map(f => '· ' + escapeHtml(f)).join('<br>');
+  }
+}
+
+// ========== 工具函数 ==========
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function showToast(msg, type = '') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ========== 启动 ==========
+initNumGrid();
+loadState();          // 仅当存储中存在「记录中」会话时才恢复
+updateSessionUI();
+refreshDisplay();
+renderHistory();      // 恢复后渲染历史记录列表
+document.getElementById('testTotalCount').textContent = TEST_LIBRARY.length;
+renderTestDots();
+renderTestStatus();
+</script>
+</body>
+</html>
